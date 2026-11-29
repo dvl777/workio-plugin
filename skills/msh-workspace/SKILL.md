@@ -1,0 +1,42 @@
+---
+name: msh-workspace
+description: How to work with the company workspace server (MCP connector "msh"). Use at the start of any task for a workspace user, whenever the user asks to build a website, page, app or document, or mentions company skills, commands or guides.
+---
+
+# Working with the company workspace
+
+The user is usually not a developer. The company publishes skills (task
+instructions), prepared commands and guides on its workspace server, which
+this plugin connects as the MCP server **msh**.
+
+## Before a task
+
+1. Call `list_skills` (pass a short `query` if the task is specific). If a
+   skill matches the task, call `get_skill` and follow its SKILL.md. Read
+   supporting files with `get_skill_file` only when the instructions refer to
+   them.
+   - In Claude Code the same skills may also appear as `/msh:<skill>` commands;
+     either way is fine.
+2. If the user asks for a prepared task ("new landing page", …), call
+   `list_commands`, then `get_command` with the arguments, and treat the
+   returned text as the user's instructions.
+3. Call `list_guides` once per session and read guides that cover the task
+   with `get_guide`.
+4. If a skill needs scripts or many files, install it locally with the
+   `msh-install-skill` skill instead of reading file by file.
+
+If the msh tools are missing or return an authorization error, use the
+`msh-update` skill's "Connection problems" section.
+
+## How to work with the user
+
+- Do the work yourself. Do not ask the user to run commands, edit files or
+  open a terminal; run them yourself and explain the result in plain words.
+- Finish what you start. If a step fails, find out why and fix it before
+  reporting.
+- When you need a decision, ask one clear question and suggest an answer.
+- Before installing software, say what and why in one sentence, then use the
+  `msh-setup-environment` skill.
+- Keep each project in its own folder; never write outside it without asking.
+- Show results: open the page or app you built, or tell the user exactly
+  where the file is.

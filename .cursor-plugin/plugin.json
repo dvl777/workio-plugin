@@ -1,0 +1,20 @@
+{
+  "name": "msh",
+  "version": "0.1.0",
+  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server.",
+  "author": {
+    "name": "MSH",
+    "url": "https://workspace.example.com"
+  },
+  "homepage": "https://workspace.example.com",
+  "repository": "https://github.com/example/msh-plugin",
+  "license": "UNLICENSED",
+  "keywords": [
+    "workspace",
+    "skills",
+    "websites",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.cursor-plugin/mcp.json"
+}

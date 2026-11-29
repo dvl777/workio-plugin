@@ -1,0 +1,16 @@
+{
+  "name": "msh",
+  "owner": {
+    "name": "MSH"
+  },
+  "metadata": {
+    "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server."
+  },
+  "plugins": [
+    {
+      "name": "msh",
+      "source": "./",
+      "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server."
+    }
+  ]
+}

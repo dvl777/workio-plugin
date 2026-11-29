@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "msh": {
+      "type": "streamable-http",
+      "url": "https://workspace.example.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "msh": {
+      "url": "https://workspace.example.com/mcp"
+    }
+  }
+}
