@@ -125,6 +125,12 @@ const stamps = {
         [/^REPOSITORY=".*"$/m, `REPOSITORY="${config.repository}"`],
         [/^PLUGIN_NAME=".*"$/m, `PLUGIN_NAME="${config.name}"`],
     ],
+    'install/bootstrap.ps1': [
+        [/^\$Repository = '.*'$/m, `$Repository = '${config.repository}'`],
+    ],
+    'install/bootstrap.sh': [
+        [/^REPOSITORY=".*"$/m, `REPOSITORY="${config.repository}"`],
+    ],
 };
 
 let stale = [];

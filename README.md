@@ -17,22 +17,31 @@ All clients share `skills/`.
 
 ## Install (users)
 
-Windows (PowerShell):
+New computer — base tools (Git, GitHub CLI, Node.js LTS) plus the plugin:
 
 ```powershell
-irm https://raw.githubusercontent.com/example/msh-plugin/main/install/install.ps1 | iex
+irm https://raw.githubusercontent.com/example/msh-plugin/main/install/bootstrap.ps1 | iex
 ```
-
-macOS / Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/example/msh-plugin/main/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/example/msh-plugin/main/install/bootstrap.sh | bash
 ```
 
-The installer registers the marketplace for Claude with automatic updates,
-and installs or registers the plugin for Codex and Gemini CLI when they are
-present. Then sign in once: `/mcp` → `msh` → Authenticate (Claude Code),
-`codex mcp login msh`, or `/mcp auth msh` (Gemini CLI).
+Plugin only: the same URLs with `install.ps1` / `install.sh`. Tools only:
+set `MSH_SKIP_PLUGIN=1` before running the bootstrap.
+
+What is automatic and what is not:
+
+| Step | How |
+|---|---|
+| Git, GitHub CLI, Node.js | bootstrap: winget on Windows; Xcode Command Line Tools + Homebrew or official `.pkg` on macOS |
+| Claude marketplace with auto-update | installer writes `~/.claude/settings.json` (backup kept) |
+| Claude Code, Codex, Gemini CLI plugin | installer, through each client's CLI when it is installed |
+| Claude Desktop plugin, Codex app plugin | user: Code tab → + → Add plugins / Codex → `/plugins` (one click, marketplace already added) |
+| Signing in to the server (OAuth) | user, once per client: `/mcp` → `msh` → Authenticate, `codex mcp login msh`, `/mcp auth msh` |
+| Claude Desktop chat, claude.ai | user: Settings → Connectors → Add custom connector |
+
+The scripts do not install the AI clients themselves; users pick their own.
 
 Manual alternatives:
 

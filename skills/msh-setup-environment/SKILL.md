@@ -12,6 +12,7 @@ Install only what the current project needs, when it needs it:
 | Single HTML page, simple static site | nothing |
 | Site or app with npm packages, dev server, Electron | Node.js LTS (≥ 20) |
 | Version history, cloning templates | Git |
+| Publishing to GitHub, GitHub Pages | Git + GitHub CLI (`gh`) |
 | WordPress | WordPress Studio app, or Node.js for Playground CLI |
 | Python scripts in a skill | Python 3 (or `uv`) |
 
@@ -34,6 +35,7 @@ system may ask for confirmation once. Then:
 ```powershell
 winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
 winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
 winget install --id Python.Python.3.12 -e --accept-source-agreements --accept-package-agreements
 ```
 
@@ -45,9 +47,16 @@ them by full path (`C:\Program Files\nodejs\node.exe`, `C:\Program Files\Git\cmd
 
 - Git: `xcode-select --install` opens a system dialog; ask the user to click
   "Install" and wait until it finishes.
-- Node.js: if Homebrew exists (`brew --version`), `brew install node@22`;
-  otherwise download the LTS `.pkg` from https://nodejs.org and open it with
-  `open <file>.pkg` — the user confirms with their password.
+- Node.js and GitHub CLI: if Homebrew exists (`brew --version`),
+  `brew install node gh`; otherwise download the official `.pkg` (Node.js LTS
+  from https://nodejs.org, GitHub CLI from https://github.com/cli/cli/releases)
+  and open it with `open <file>.pkg` — the user confirms with their password.
+
+The plugin's `install/bootstrap.ps1` / `install/bootstrap.sh` install Git,
+GitHub CLI and Node.js in one go; suggest it when several tools are missing.
+
+Signing in to GitHub (`gh auth login --web`) opens the browser; the user
+completes it there. Never ask for or type a GitHub password or token.
 
 ## 3. Verify
 

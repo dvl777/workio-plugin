@@ -26,6 +26,7 @@ $result = [ordered]@{
     node   = Get-ToolInfo 'node' @('--version') @("$env:ProgramFiles\nodejs\node.exe")
     npm    = Get-ToolInfo 'npm.cmd' @('--version') @("$env:ProgramFiles\nodejs\npm.cmd")
     git    = Get-ToolInfo 'git' @('--version') @("$env:ProgramFiles\Git\cmd\git.exe")
+    gh     = Get-ToolInfo 'gh' @('--version') @("$env:ProgramFiles\GitHub CLI\gh.exe")
     python = Get-ToolInfo 'python' @('--version') @()
     uv     = Get-ToolInfo 'uv' @('--version') @()
 }
