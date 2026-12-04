@@ -24,6 +24,8 @@ this plugin connects as the MCP server **msh**.
    with `get_guide`.
 4. If a skill needs scripts or many files, install it locally with the
    `msh-install-skill` skill instead of reading file by file.
+5. If the user mentions a project a colleague built, or wants colleagues to
+   work on theirs, use the `msh-projects` skill (company project registry).
 
 If the msh tools are missing or return an authorization error, use the
 `msh-update` skill's "Connection problems" section.
