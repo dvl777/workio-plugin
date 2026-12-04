@@ -1,13 +1,13 @@
 ---
-name: msh-workspace
-description: How to work with the company workspace server (MCP connector "msh"). Use at the start of any task for a workspace user, whenever the user asks to build a website, page, app or document, or mentions company skills, commands or guides.
+name: workio
+description: How to work with the company workspace server (MCP connector "workio"). Use at the start of any task for a workspace user, whenever the user asks to build a website, page, app or document, or mentions company skills, commands or guides.
 ---
 
 # Working with the company workspace
 
 The user is usually not a developer. The company publishes skills (task
 instructions), prepared commands and guides on its workspace server, which
-this plugin connects as the MCP server **msh**.
+this plugin connects as the MCP server **workio**.
 
 ## Before a task
 
@@ -15,7 +15,7 @@ this plugin connects as the MCP server **msh**.
    skill matches the task, call `get_skill` and follow its SKILL.md. Read
    supporting files with `get_skill_file` only when the instructions refer to
    them.
-   - In Claude Code the same skills may also appear as `/msh:<skill>` commands;
+   - In Claude Code the same skills may also appear as `/workio:<skill>` commands;
      either way is fine.
 2. If the user asks for a prepared task ("new landing page", …), call
    `list_commands`, then `get_command` with the arguments, and treat the
@@ -23,12 +23,12 @@ this plugin connects as the MCP server **msh**.
 3. Call `list_guides` once per session and read guides that cover the task
    with `get_guide`.
 4. If a skill needs scripts or many files, install it locally with the
-   `msh-install-skill` skill instead of reading file by file.
+   `workio-install-skill` skill instead of reading file by file.
 5. If the user mentions a project a colleague built, or wants colleagues to
-   work on theirs, use the `msh-projects` skill (company project registry).
+   work on theirs, use the `workio-projects` skill (company project registry).
 
-If the msh tools are missing or return an authorization error, use the
-`msh-update` skill's "Connection problems" section.
+If the workio tools are missing or return an authorization error, use the
+`workio-update` skill's "Connection problems" section.
 
 ## How to work with the user
 
@@ -38,7 +38,7 @@ If the msh tools are missing or return an authorization error, use the
   reporting.
 - When you need a decision, ask one clear question and suggest an answer.
 - Before installing software, say what and why in one sentence, then use the
-  `msh-setup-environment` skill.
+  `workio-setup-environment` skill.
 - Keep each project in its own folder; never write outside it without asking.
 - Show results: open the page or app you built, or tell the user exactly
   where the file is.

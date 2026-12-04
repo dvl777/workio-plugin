@@ -1,14 +1,14 @@
 # Prepares a Windows computer for building sites and apps with AI:
-# installs Git, GitHub CLI and Node.js LTS, then installs the MSH plugin for
+# installs Git, GitHub CLI and Node.js LTS, then installs the Workio plugin for
 # every AI client it finds (install.ps1).
 #
 #   irm https://raw.githubusercontent.com/<repository>/main/install/bootstrap.ps1 | iex
 #
 # Safe to run again: tools that are already installed are skipped.
-# Set $env:MSH_SKIP_PLUGIN = '1' to install the tools only.
+# Set $env:WORKIO_SKIP_PLUGIN = '1' to install the tools only.
 # The line below is written by scripts/configure.mjs - do not edit it by hand.
 
-$Repository = 'example/msh-plugin'
+$Repository = 'example/workio-plugin'
 
 $ErrorActionPreference = 'Stop'
 
@@ -56,11 +56,11 @@ if ($failed) {
     Write-Host "Could not install: $($failed -join ', '). Restart the computer and run this again, or ask your administrator." -ForegroundColor Red
 }
 
-# --- MSH plugin -------------------------------------------------------------
-if ($env:MSH_SKIP_PLUGIN -eq '1') { return }
+# --- Workio plugin -------------------------------------------------------------
+if ($env:WORKIO_SKIP_PLUGIN -eq '1') { return }
 
 Write-Host ''
-Write-Step 'Installing the MSH plugin for the AI clients on this computer'
+Write-Step 'Installing the Workio plugin for the AI clients on this computer'
 
 # Run from a checkout: use the installer next to this file. Run through
 # "irm | iex": there is no file, so fetch it from the same repository.

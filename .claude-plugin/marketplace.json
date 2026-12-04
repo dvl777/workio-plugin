@@ -1,14 +1,14 @@
 {
-  "name": "msh",
-  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server.",
+  "name": "workio",
+  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
   "owner": {
-    "name": "MSH"
+    "name": "Workio"
   },
   "plugins": [
     {
-      "name": "msh",
+      "name": "workio",
       "source": "./",
-      "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server."
+      "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server."
     }
   ]
 }

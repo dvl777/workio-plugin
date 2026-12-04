@@ -1,10 +1,10 @@
 {
-  "name": "msh",
+  "name": "workio",
   "version": "0.1.0",
-  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server.",
+  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
-    "msh": {
+    "workio": {
       "httpUrl": "https://workspace.example.com/mcp",
       "oauth": {
         "enabled": true

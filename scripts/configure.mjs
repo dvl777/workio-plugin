@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates every client manifest from msh.config.json.
+ * Generates every client manifest from workio.config.json.
  *
  *   node scripts/configure.mjs           write all manifests
  *   node scripts/configure.mjs --check   fail if a manifest is out of date or a skill is invalid
@@ -16,16 +16,16 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const config = JSON.parse(readFileSync(join(root, 'msh.config.json'), 'utf8'));
+const config = JSON.parse(readFileSync(join(root, 'workio.config.json'), 'utf8'));
 const check = process.argv.includes('--check');
 
 const required = ['name', 'displayName', 'description', 'version', 'serverName', 'serverUrl', 'repository'];
 for (const key of required) {
-    if (!config[key]) fail(`msh.config.json: "${key}" is required.`);
+    if (!config[key]) fail(`workio.config.json: "${key}" is required.`);
 }
-if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(config.name)) fail('msh.config.json: "name" must be lowercase kebab-case.');
-if (!/^\d+\.\d+\.\d+$/.test(config.version)) fail('msh.config.json: "version" must look like 1.2.3.');
-if (!/^https:\/\/|^http:\/\/localhost/.test(config.serverUrl)) fail('msh.config.json: "serverUrl" must be https (or http://localhost for testing).');
+if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(config.name)) fail('workio.config.json: "name" must be lowercase kebab-case.');
+if (!/^\d+\.\d+\.\d+$/.test(config.version)) fail('workio.config.json: "version" must look like 1.2.3.');
+if (!/^https:\/\/|^http:\/\/localhost/.test(config.serverUrl)) fail('workio.config.json: "serverUrl" must be https (or http://localhost for testing).');
 
 const common = {
     description: config.description,
@@ -110,7 +110,7 @@ const files = {
 };
 
 const text = {
-    // Read by the msh-update skill on every client.
+    // Read by the workio-update skill on every client.
     VERSION: `${config.version}\n`,
 };
 

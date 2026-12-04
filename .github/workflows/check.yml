@@ -15,4 +15,4 @@ jobs:
       - run: node scripts/configure.mjs --check
       - run: bash -n install/install.sh
       - run: bash -n install/bootstrap.sh
-      - run: bash skills/msh-setup-environment/scripts/check-env.sh
+      - run: bash skills/workio-setup-environment/scripts/check-env.sh

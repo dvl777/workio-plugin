@@ -1,5 +1,5 @@
 ---
-name: msh-setup-environment
+name: workio-setup-environment
 description: Check and install the tools a project needs (Git, Node.js, optionally Python, in rare cases Docker) on Windows or macOS. Use before building anything that needs npm, git, a local dev server or a desktop app build, or when a command fails because a tool is missing.
 ---
 

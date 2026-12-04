@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Installs the MSH workspace plugin for the AI clients found on this computer.
+# Installs the Workio plugin for the AI clients found on this computer.
 #
 #   curl -fsSL https://raw.githubusercontent.com/<repository>/main/install/install.sh | bash
 #
 # Safe to run again: every step checks what is already there.
 # The two lines below are written by scripts/configure.mjs - do not edit them by hand.
 
-REPOSITORY="example/msh-plugin"
-PLUGIN_NAME="msh"
+REPOSITORY="example/workio-plugin"
+PLUGIN_NAME="workio"
 
 set -euo pipefail
 PLUGIN_ID="$PLUGIN_NAME@$PLUGIN_NAME"

@@ -1,15 +1,15 @@
 {
   "$comment": "Single source of truth. After editing, run: node scripts/configure.mjs",
-  "name": "msh",
-  "displayName": "MSH Workspace",
-  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the MSH workspace server.",
+  "name": "workio",
+  "displayName": "Workio",
+  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
   "version": "0.1.0",
-  "serverName": "msh",
+  "serverName": "workio",
   "serverUrl": "https://workspace.example.com/mcp",
-  "repository": "example/msh-plugin",
+  "repository": "example/workio-plugin",
   "homepage": "https://workspace.example.com",
   "author": {
-    "name": "MSH",
+    "name": "Workio",
     "url": "https://workspace.example.com"
   },
   "license": "UNLICENSED",

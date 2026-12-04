@@ -1,6 +1,6 @@
 ---
-name: msh-update
-description: Check whether the company plugin is up to date and fix connection problems with the msh workspace server. Use when the user asks to update the plugin, when a tool says the plugin is outdated, or when msh tools are missing or fail with an authorization error.
+name: workio-update
+description: Check whether the company plugin is up to date and fix connection problems with the Workio server. Use when the user asks to update the plugin, when a tool says the plugin is outdated, or when workio tools are missing or fail with an authorization error.
 ---
 
 # Plugin updates and connection problems
@@ -17,9 +17,9 @@ description: Check whether the company plugin is up to date and fix connection p
 
 | Client | How |
 |---|---|
-| Claude Code, Claude Desktop | Updates on its own. To update now: `claude plugin marketplace update msh`, then `claude plugin update msh@msh`, then `/reload-plugins` (or restart). |
-| Codex | `codex plugin marketplace upgrade msh`, then start a new session. |
-| Gemini CLI | `gemini extensions update msh`, then restart. |
+| Claude Code, Claude Desktop | Updates on its own. To update now: `claude plugin marketplace update workio`, then `claude plugin update workio@workio`, then `/reload-plugins` (or restart). |
+| Codex | `codex plugin marketplace upgrade workio`, then start a new session. |
+| Gemini CLI | `gemini extensions update workio`, then restart. |
 | Cursor | Updates from the team marketplace; ask the administrator if it does not. |
 
 Run the command yourself when the client lets you; otherwise give the user
@@ -31,11 +31,11 @@ The server is reached over OAuth: the user signs in once in the browser and
 the client keeps the connection.
 
 - **Tools missing or "unauthorized"**: re-authenticate.
-  - Claude Code: run `/mcp`, choose `msh`, then "Authenticate".
-  - Claude Desktop: Settings → Connectors → msh → Connect.
-  - Codex: `codex mcp login msh`.
-  - Gemini CLI: `/mcp auth msh`.
-  - Cursor: Settings → MCP → msh → Login.
+  - Claude Code: run `/mcp`, choose `workio`, then "Authenticate".
+  - Claude Desktop: Settings → Connectors → workio → Connect.
+  - Codex: `codex mcp login workio`.
+  - Gemini CLI: `/mcp auth workio`.
+  - Cursor: Settings → MCP → workio → Login.
 - **"no active subscription" (HTTP 403)**: the account works but has no
   active plan. Tell the user to contact their administrator; do not retry.
 - **Signed in with the wrong account**: sign out on the workspace website,

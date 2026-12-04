@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Prepares a Mac (or Linux computer) for building sites and apps with AI:
-# installs Git, GitHub CLI and Node.js LTS, then installs the MSH plugin for
+# installs Git, GitHub CLI and Node.js LTS, then installs the Workio plugin for
 # every AI client it finds (install.sh).
 #
 #   curl -fsSL https://raw.githubusercontent.com/<repository>/main/install/bootstrap.sh | bash
 #
 # Safe to run again: tools that are already installed are skipped.
-# Set MSH_SKIP_PLUGIN=1 to install the tools only.
+# Set WORKIO_SKIP_PLUGIN=1 to install the tools only.
 # The line below is written by scripts/configure.mjs - do not edit it by hand.
 
-REPOSITORY="example/msh-plugin"
+REPOSITORY="example/workio-plugin"
 
 set -euo pipefail
 
@@ -103,11 +103,11 @@ echo
 [ ${#installed[@]} -gt 0 ] && printf '\033[32mInstalled: %s\033[0m\n' "$(IFS=,; echo "${installed[*]}")"
 [ ${#failed[@]} -gt 0 ] && printf '\033[31mCould not install: %s. Run this again, or ask your administrator.\033[0m\n' "$(IFS=,; echo "${failed[*]}")"
 
-# --- MSH plugin -------------------------------------------------------------
-[ "${MSH_SKIP_PLUGIN:-0}" = "1" ] && exit 0
+# --- Workio plugin -------------------------------------------------------------
+[ "${WORKIO_SKIP_PLUGIN:-0}" = "1" ] && exit 0
 
 echo
-step "Installing the MSH plugin for the AI clients on this computer"
+step "Installing the Workio plugin for the AI clients on this computer"
 
 # Run from a checkout: use the installer next to this file. Run through
 # "curl | bash": there is no file, so fetch it from the same repository.

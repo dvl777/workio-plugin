@@ -1,12 +1,12 @@
-# Installs the MSH workspace plugin for the AI clients found on this computer.
+# Installs the Workio plugin for the AI clients found on this computer.
 #
 #   irm https://raw.githubusercontent.com/<repository>/main/install/install.ps1 | iex
 #
 # Safe to run again: every step checks what is already there.
 # The two lines below are written by scripts/configure.mjs - do not edit them by hand.
 
-$Repository = 'example/msh-plugin'
-$PluginName = 'msh'
+$Repository = 'example/workio-plugin'
+$PluginName = 'workio'
 
 $ErrorActionPreference = 'Stop'
 $PluginId = "$PluginName@$PluginName"
@@ -26,7 +26,7 @@ function Set-JsonProperty($Object, [string]$Name, $Value) {
 # default. Claude Desktop's Code tab reads the same settings file.
 Write-Step 'Claude: registering the plugin marketplace with automatic updates'
 
-$claudeDir = if ($env:MSH_CLAUDE_DIR) { $env:MSH_CLAUDE_DIR } else { Join-Path $HOME '.claude' }
+$claudeDir = if ($env:WORKIO_CLAUDE_DIR) { $env:WORKIO_CLAUDE_DIR } else { Join-Path $HOME '.claude' }
 $settingsPath = Join-Path $claudeDir 'settings.json'
 New-Item -ItemType Directory -Force $claudeDir | Out-Null
 

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "msh": {
+    "workio": {
       "type": "http",
       "url": "https://workspace.example.com/mcp"
     }

@@ -1,11 +1,11 @@
 {
-  "name": "msh",
+  "name": "workio",
   "interface": {
-    "displayName": "MSH Workspace"
+    "displayName": "Workio"
   },
   "plugins": [
     {
-      "name": "msh",
+      "name": "workio",
       "source": {
         "source": "local",
         "path": "./"
