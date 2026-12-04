@@ -29,6 +29,7 @@ $result = [ordered]@{
     gh     = Get-ToolInfo 'gh' @('--version') @("$env:ProgramFiles\GitHub CLI\gh.exe")
     python = Get-ToolInfo 'python' @('--version') @()
     uv     = Get-ToolInfo 'uv' @('--version') @()
+    docker = Get-ToolInfo 'docker' @('--version') @("$env:ProgramFiles\Docker\Docker\resources\bin\docker.exe")
 }
 
 $result | ConvertTo-Json -Depth 3

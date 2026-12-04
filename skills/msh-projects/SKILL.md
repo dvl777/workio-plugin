@@ -21,6 +21,10 @@ the `msh-setup-environment` skill.
 
 ## Sharing a project the user built
 
+If the company skill `publish-and-save` is available (`get_skill`), its
+sections "Saving versions" and "A copy outside the computer" are the fuller
+description of steps 1 to 3; follow them and continue here with step 4.
+
 1. Make sure the project is in Git and nothing secret is in it: `.env` files,
    keys and passwords are in `.gitignore` before the first commit. Set
    `git config user.name` / `user.email` for the project if they are missing.

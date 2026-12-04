@@ -44,5 +44,6 @@ fi
 echo ","
 tool gh gh --version; echo ","
 tool python python3 --version; echo ","
-tool uv uv --version; echo
+tool uv uv --version; echo ","
+tool docker docker --version; echo
 echo "}"

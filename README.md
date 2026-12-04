@@ -56,7 +56,7 @@ Manual alternatives:
 | Skill | Purpose |
 |---|---|
 | `msh-workspace` | How to use the server's skills, commands and guides; working rules for non-technical users |
-| `msh-setup-environment` | Checks and installs Git / Node.js / Python on demand (`scripts/check-env.*`) |
+| `msh-setup-environment` | Checks and installs Git / Node.js / Python on demand, Docker only when a project cannot do without (`scripts/check-env.*`) |
 | `msh-install-skill` | Installs a server skill locally when it ships scripts or assets |
 | `msh-projects` | Sharing a project with colleagues and continuing one a colleague started: company project registry (`project_*` tools) plus GitHub |
 | `msh-update` | Version check against the server (`get_plugin_info`) and connection troubleshooting |

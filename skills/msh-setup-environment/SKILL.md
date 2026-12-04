@@ -1,6 +1,6 @@
 ---
 name: msh-setup-environment
-description: Check and install the tools a project needs (Git, Node.js, optionally Python) on Windows or macOS. Use before building anything that needs npm, git, a local dev server or a desktop app build, or when a command fails because a tool is missing.
+description: Check and install the tools a project needs (Git, Node.js, optionally Python, in rare cases Docker) on Windows or macOS. Use before building anything that needs npm, git, a local dev server or a desktop app build, or when a command fails because a tool is missing.
 ---
 
 # Setting up the environment
@@ -11,10 +11,16 @@ Install only what the current project needs, when it needs it:
 |---|---|
 | Single HTML page, simple static site | nothing |
 | Site or app with npm packages, dev server, Electron | Node.js LTS (≥ 20) |
+| Web application with stored entries, chat bot (Cloudflare Worker with D1) | Node.js LTS (≥ 20); Wrangler comes with the project (`npx wrangler`), nothing to install globally |
 | Version history, cloning templates | Git |
 | Publishing to GitHub, GitHub Pages | Git + GitHub CLI (`gh`) |
 | WordPress | WordPress Studio app, or Node.js for Playground CLI |
 | Python scripts in a skill | Python 3 (or `uv`) |
+| Software that only exists as a container, when the project's skill says so | Docker, see the section below |
+
+Git and Node.js are the base: with them every default kind of project can
+be built, tried and put online. Everything else is installed for one
+project that needs it, never in advance.
 
 ## 1. Check what is there
 
@@ -57,6 +63,39 @@ GitHub CLI and Node.js in one go; suggest it when several tools are missing.
 
 Signing in to GitHub (`gh auth login --web`) opens the browser; the user
 completes it there. Never ask for or type a GitHub password or token.
+
+## Docker: only when a project cannot do without
+
+Docker is not part of the base. It needs virtualisation, administrator
+rights, a restart and several gigabytes, and it must be running whenever the
+project is used. Install it only when the project's skill or the brief calls
+for something that exists only as a container and no hosted service replaces
+it. Do not install it "to be prepared", and not for a local database when a
+hosted one or a SQLite file does the job.
+
+Before installing, tell the user what Docker is for in this project, that
+the computer will ask for administrator rights and will restart, and wait
+for a yes.
+
+**Windows** (Docker Desktop):
+
+1. Check that virtualisation is on:
+   `(Get-CimInstance Win32_ComputerSystem).HypervisorPresent` or the
+   "Virtualization" line in Task Manager, Performance, CPU. If it is switched
+   off in the computer's firmware, stop: that is a setting the user or their
+   IT support has to change, and you cannot.
+2. `winget install --id Docker.DockerDesktop -e --accept-source-agreements --accept-package-agreements`
+3. Restart when asked. After the restart the user opens Docker Desktop once
+   and accepts its terms themselves; wait until it shows that it is running.
+
+**macOS**: with Homebrew, `brew install colima docker docker-compose` and
+`colima start` (no window, no licence dialog). Without Homebrew, download
+Docker Desktop from https://www.docker.com/products/docker-desktop/ and open
+it; the user confirms with their password and accepts the terms.
+
+Then check with `docker info` that it answers. If the installation or the
+first start fails twice, stop and tell the user in plain words; go back to
+the project's skill and look for a way without Docker.
 
 ## 3. Verify
 
