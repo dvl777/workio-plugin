@@ -18,9 +18,9 @@ description: Check whether the company plugin is up to date and fix connection p
 | Client | How |
 |---|---|
 | Claude Code, Claude Desktop | Updates on its own. To update now: `claude plugin marketplace update workio`, then `claude plugin update workio@workio`, then `/reload-plugins` (or restart). |
-| Codex | `codex plugin marketplace upgrade workio`, then start a new session. |
+| Codex | Updates on its own when Codex starts. To update now: `codex plugin marketplace upgrade workio`, then start a new session. If it says "already up to date" but the version is still old, an earlier update was interrupted: open `/plugins` (this reinstalls the plugin), then start a new session. |
 | Gemini CLI | `gemini extensions update workio`, then restart. |
-| Cursor | Updates from the team marketplace; ask the administrator if it does not. |
+| Cursor | Installed from the team marketplace: updates on its own after a restart; if it does not, ask the administrator to press Refresh for the marketplace. Installed with `/add-plugin`: never updates, and Update or Reinstall do not help; ask the administrator to add the plugin to the team marketplace. |
 
 Run the command yourself when the client lets you; otherwise give the user
 exactly one line to paste.

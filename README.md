@@ -8,12 +8,38 @@ plugin release.
 | Client | Reads | Updates |
 |---|---|---|
 | Claude Code, Claude Desktop (Code tab) | `.claude-plugin/`, `.mcp.json` | automatic (installer enables `autoUpdate`) |
-| Codex (CLI, app) | `plugin.json`, `mcp.json`, `.agents/plugins/marketplace.json` | `codex plugin marketplace upgrade workio` |
+| Codex (CLI, app) | `plugin.json`, `mcp.json`, `.agents/plugins/marketplace.json` | automatic at startup (undocumented, see below); now: `codex plugin marketplace upgrade workio` |
 | Gemini CLI | `gemini-extension.json`, `GEMINI.md` | automatic (`--auto-update`) |
-| Cursor | `.cursor-plugin/` | team marketplace auto-refresh |
+| Cursor | `.cursor-plugin/` | team marketplace with Auto Refresh only; `/add-plugin` installs never update |
 | VS Code agent plugins | `plugin.json` / `.claude-plugin/` | via VS Code |
 
 All clients share `skills/`.
+
+### How updates really behave (checked 2026-12-06)
+
+- **Claude Code** decides by the `version` in the manifest: a change without a
+  version bump does not reach users. `configure.mjs` writes the version from
+  `workio.config.json`.
+- **Codex** documents only the manual `codex plugin marketplace upgrade`. In
+  practice (codex-cli 0.173+) every start compares each Git marketplace with
+  the remote, pulls a new commit and reinstalls its plugins in the background.
+  If Codex exits halfway, the plugin stays old and `upgrade` reports "already
+  up to date"; opening `/plugins` reinstalls it
+  ([openai/codex#65447](https://github.com/openai/codex/issues/65447)).
+- **Cursor** follows the commit, not the `version` field.
+  - Team marketplace imported from GitHub: Auto Refresh updates plugins on
+    every push (at most once per 10 minutes). It needs the Cursor GitHub App on
+    the repository and a Teams (one imported marketplace) or Enterprise plan;
+    the admin can also press Refresh. Clients pick the update up after a
+    restart or when the window regains focus.
+  - `/add-plugin <github-url>`: pinned to the commit it was added from; Update
+    and Reinstall bring back the same snapshot (known bug, no fix date).
+  - The public Cursor Marketplace updates on its own, but every update waits
+    for manual review.
+
+Clients without reliable updates are covered by the server: the
+`workio-update` skill compares `VERSION` with `get_plugin_info` and tells the
+user when the plugin is behind.
 
 ## Install (users)
 
@@ -54,7 +80,7 @@ Manual alternatives:
 - Claude Code: `/plugin marketplace add example/workio-plugin`, then `/plugin install workio@workio`; enable auto-update for the marketplace under `/plugin` → Marketplaces.
 - Codex: `codex plugin marketplace add example/workio-plugin`, then install from `/plugins`.
 - Gemini CLI: `gemini extensions install https://github.com/example/workio-plugin --auto-update`.
-- Cursor: Dashboard → Plugins & MCPs → Add Marketplace → Import from repo.
+- Cursor (admin, Teams or Enterprise): Dashboard → Plugins & MCPs → New marketplace → Import from a repository, then enable Auto Refresh (installs the Cursor GitHub App). Avoid `/add-plugin <github-url>` for regular use: such installs never update.
 - Claude Desktop chat (no plugins): Settings → Connectors → Add custom connector with the server URL.
 
 ## Skills in this plugin
