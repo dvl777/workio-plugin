@@ -56,10 +56,11 @@ macos() {
     # No Homebrew: use the official installer packages.
     if ! have node; then
         step "Installing Node.js LTS (enter your Mac password when asked)"
-        local version
+        local version=""
         # The newest release marked LTS. JavaScript for Automation ships with
         # every Mac, so the JSON is parsed properly without extra tools.
-        curl -fsSL https://nodejs.org/dist/index.json -o "$tmp/index.json"
+        # A failed download only fails Node.js, not the whole script.
+        curl -fsSL https://nodejs.org/dist/index.json -o "$tmp/index.json" &&
         version="$(osascript -l JavaScript -e "ObjC.import('Foundation'); JSON.parse(\$.NSString.stringWithContentsOfFileEncodingError('$tmp/index.json', \$.NSUTF8StringEncoding, null).js).find(r => r.lts).version" 2>/dev/null || true)"
         if [ -n "$version" ] && install_pkg "https://nodejs.org/dist/$version/node-$version.pkg"; then
             installed+=("Node.js $version")
@@ -111,7 +112,13 @@ step "Installing the Workio plugin for the AI clients on this computer"
 
 # Run from a checkout: use the installer next to this file. Run through
 # "curl | bash": there is no file, so fetch it from the same repository.
-here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+# BASH_SOURCE is empty then, and falling back to $0 ("bash") would point at
+# the current directory, which may hold some unrelated install.sh.
+source_file="${BASH_SOURCE[0]:-}"
+here=""
+if [ -n "$source_file" ] && [ -f "$source_file" ]; then
+    here="$(cd "$(dirname "$source_file")" && pwd)"
+fi
 if [ -n "$here" ] && [ -f "$here/install.sh" ]; then
     bash "$here/install.sh"
 else

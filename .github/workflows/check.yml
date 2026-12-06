@@ -13,6 +13,57 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/configure.mjs --check
-      - run: bash -n install/install.sh
-      - run: bash -n install/bootstrap.sh
       - run: bash skills/workio-setup-environment/scripts/check-env.sh
+
+  # The installers run for real, against a throwaway HOME. /bin/bash is used on
+  # purpose: on macOS it is bash 3.2, the one users have.
+  installers:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax
+        run: |
+          /bin/bash --version | head -n1
+          /bin/bash -n install/install.sh
+          /bin/bash -n install/bootstrap.sh
+
+      - name: install.sh writes the Claude settings
+        run: |
+          export HOME="$(mktemp -d)"
+          /bin/bash install/install.sh
+          node -e '
+            const name = require("./workio.config.json").name;
+            const s = require(process.env.HOME + "/.claude/settings.json");
+            if (s.extraKnownMarketplaces[name].autoUpdate !== true || s.enabledPlugins[name + "@" + name] !== true) process.exit(1);
+          '
+
+      - name: install.sh keeps other settings and refuses invalid JSON
+        run: |
+          export HOME="$(mktemp -d)"
+          mkdir -p "$HOME/.claude"
+          echo '{"theme": "dark"}' > "$HOME/.claude/settings.json"
+          /bin/bash install/install.sh
+          node -e 'if (require(process.env.HOME + "/.claude/settings.json").theme !== "dark") process.exit(1)'
+          echo '{' > "$HOME/.claude/settings.json"
+          if /bin/bash install/install.sh; then echo "accepted invalid JSON"; exit 1; fi
+
+      # Nothing to merge with and no client found: the summary has no "Done"
+      # entries, which bash 3.2 must survive.
+      - name: install.sh without node, python or clients
+        run: env -i HOME="$(mktemp -d)" PATH=/bin /bin/bash install/install.sh
+
+      - name: bootstrap.sh from the checkout
+        run: HOME="$(mktemp -d)" /bin/bash install/bootstrap.sh
+
+      - name: bootstrap.sh through a pipe ignores install.sh in the current directory
+        run: |
+          dir="$(mktemp -d)"
+          printf 'echo WRONG-INSTALLER\n' > "$dir/install.sh"
+          out="$(cd "$dir" && HOME="$(mktemp -d)" /bin/bash < "$GITHUB_WORKSPACE/install/bootstrap.sh" 2>&1 || true)"
+          echo "$out"
+          if echo "$out" | grep -q WRONG-INSTALLER; then exit 1; fi
