@@ -30,6 +30,12 @@ curl -fsSL https://raw.githubusercontent.com/example/workio-plugin/main/install/
 Plugin only: the same URLs with `install.ps1` / `install.sh`. Tools only:
 set `WORKIO_SKIP_PLUGIN=1` before running the bootstrap.
 
+From a downloaded copy of the repository on Windows, double-click
+`install\bootstrap.cmd` (or `install\install.cmd` for the plugin only):
+Windows opens `.ps1` files in Notepad instead of running them. The `.cmd`
+files run the `.ps1` next to them with `-ExecutionPolicy Bypass` and keep the
+window open until a key is pressed.
+
 What is automatic and what is not:
 
 | Step | How |
