@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "workio": {
-      "url": "https://workspace.example.com/mcp"
+      "url": "https://workspace.example.com/mcp",
+      "headers": {
+        "X-Workio-Plugin-Version": "0.1.0"
+      }
     }
   }
 }

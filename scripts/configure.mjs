@@ -27,6 +27,11 @@ if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(config.name)) fail('workio.config.json: "na
 if (!/^\d+\.\d+\.\d+$/.test(config.version)) fail('workio.config.json: "version" must look like 1.2.3.');
 if (!/^https:\/\/|^http:\/\/localhost/.test(config.serverUrl)) fail('workio.config.json: "serverUrl" must be https (or http://localhost for testing).');
 
+// Sent with every MCP request, so the server's dashboard can show which
+// plugin version each connected client runs. Only for clients whose MCP
+// config is known to take headers; Codex reports it through get_plugin_info.
+const versionHeader = { 'X-Workio-Plugin-Version': config.version };
+
 const common = {
     description: config.description,
     author: config.author,
@@ -50,7 +55,7 @@ const files = {
         plugins: [{ name: config.name, source: './', description: config.description }],
     },
     '.mcp.json': {
-        mcpServers: { [config.serverName]: { type: 'http', url: config.serverUrl } },
+        mcpServers: { [config.serverName]: { type: 'http', url: config.serverUrl, headers: versionHeader } },
     },
 
     // Agent Plugins 1.0: Codex (primary format), VS Code agent plugins.
@@ -90,7 +95,7 @@ const files = {
         mcpServers: './.cursor-plugin/mcp.json',
     },
     '.cursor-plugin/mcp.json': {
-        mcpServers: { [config.serverName]: { url: config.serverUrl } },
+        mcpServers: { [config.serverName]: { url: config.serverUrl, headers: versionHeader } },
     },
     '.cursor-plugin/marketplace.json': {
         name: config.name,
@@ -105,7 +110,7 @@ const files = {
         version: config.version,
         description: config.description,
         contextFileName: 'GEMINI.md',
-        mcpServers: { [config.serverName]: { httpUrl: config.serverUrl, oauth: { enabled: true } } },
+        mcpServers: { [config.serverName]: { httpUrl: config.serverUrl, headers: versionHeader, oauth: { enabled: true } } },
     },
 };
 

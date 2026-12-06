@@ -17,9 +17,11 @@ All clients share `skills/`.
 
 ### How updates really behave (checked 2026-12-06)
 
-- **Claude Code** decides by the `version` in the manifest: a change without a
-  version bump does not reach users. `configure.mjs` writes the version from
-  `workio.config.json`.
+- **Claude Code** gets no `version` in `.claude-plugin/plugin.json`
+  (`configure.mjs` leaves it out on purpose), so it tracks commits and
+  auto-update delivers every pushed change. Still bump the version in
+  `workio.config.json` for a release: the other clients' manifests, the
+  `X-Workio-Plugin-Version` header and `get_plugin_info` all use it.
 - **Codex** documents only the manual `codex plugin marketplace upgrade`. In
   practice (codex-cli 0.173+) every start compares each Git marketplace with
   the remote, pulls a new commit and reinstalls its plugins in the background.

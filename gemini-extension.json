@@ -6,6 +6,9 @@
   "mcpServers": {
     "workio": {
       "httpUrl": "https://workspace.example.com/mcp",
+      "headers": {
+        "X-Workio-Plugin-Version": "0.1.0"
+      },
       "oauth": {
         "enabled": true
       }
