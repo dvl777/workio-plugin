@@ -12,7 +12,7 @@
 #   WORKIO_YES=1           ask nothing
 # The line below is written by scripts/configure.mjs - do not edit it by hand.
 
-REPOSITORY="example/workio-plugin"
+REPOSITORY="dvl777/workio-plugin"
 
 set -euo pipefail
 

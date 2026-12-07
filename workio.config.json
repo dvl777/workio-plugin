@@ -5,12 +5,12 @@
   "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
   "version": "0.1.0",
   "serverName": "workio",
-  "serverUrl": "https://workspace.example.com/mcp",
-  "repository": "example/workio-plugin",
-  "homepage": "https://workspace.example.com",
+  "serverUrl": "https://workio.qwe.sh/mcp",
+  "repository": "dvl777/workio-plugin",
+  "homepage": "https://workio.qwe.sh",
   "author": {
     "name": "Workio",
-    "url": "https://workspace.example.com"
+    "url": "https://workio.qwe.sh"
   },
   "license": "UNLICENSED",
   "keywords": ["workspace", "skills", "websites", "mcp"]

@@ -15,7 +15,7 @@
 # one. German umlauts are therefore written as \u00fc escapes.
 # The line below is written by scripts/configure.mjs - do not edit it by hand.
 
-$Repository = 'example/workio-plugin'
+$Repository = 'dvl777/workio-plugin'
 
 $ErrorActionPreference = 'Stop'
 

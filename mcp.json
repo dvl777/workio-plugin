@@ -2,7 +2,7 @@
   "mcpServers": {
     "workio": {
       "type": "streamable-http",
-      "url": "https://workspace.example.com/mcp",
+      "url": "https://workio.qwe.sh/mcp",
       "extensions": {
         "com.openai": {
           "auth": {

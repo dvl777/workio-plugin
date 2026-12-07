@@ -14,10 +14,10 @@
 # script must get through on a bare system (CI runs it with PATH=/bin).
 # The four lines below are written by scripts/configure.mjs - do not edit them by hand.
 
-REPOSITORY="example/workio-plugin"
+REPOSITORY="dvl777/workio-plugin"
 PLUGIN_NAME="workio"
 SERVER_NAME="workio"
-SERVER_URL="https://workspace.example.com/mcp"
+SERVER_URL="https://workio.qwe.sh/mcp"
 
 set -euo pipefail
 PLUGIN_ID="$PLUGIN_NAME@$PLUGIN_NAME"

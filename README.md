@@ -48,11 +48,11 @@ user when the plugin is behind.
 New computer — base tools (Git, GitHub CLI, Node.js LTS) plus the plugin:
 
 ```powershell
-irm https://raw.githubusercontent.com/example/workio-plugin/main/install/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/dvl777/workio-plugin/main/install/bootstrap.ps1 | iex
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/example/workio-plugin/main/install/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dvl777/workio-plugin/main/install/bootstrap.sh | bash
 ```
 
 Plugin only: the same URLs with `install.ps1` / `install.sh`. Tools only:
@@ -97,9 +97,9 @@ The scripts do not install the AI clients themselves; users pick their own.
 
 Manual alternatives:
 
-- Claude Code: `/plugin marketplace add example/workio-plugin`, then `/plugin install workio@workio`; enable auto-update for the marketplace under `/plugin` → Marketplaces.
-- Codex: `codex plugin marketplace add example/workio-plugin`, then install from `/plugins`.
-- Gemini CLI: `gemini extensions install https://github.com/example/workio-plugin --auto-update`.
+- Claude Code: `/plugin marketplace add dvl777/workio-plugin`, then `/plugin install workio@workio`; enable auto-update for the marketplace under `/plugin` → Marketplaces.
+- Codex: `codex plugin marketplace add dvl777/workio-plugin`, then install from `/plugins`.
+- Gemini CLI: `gemini extensions install https://github.com/dvl777/workio-plugin --auto-update`.
 - Cursor (admin, Teams or Enterprise): Dashboard → Plugins & MCPs → New marketplace → Import from a repository, then enable Auto Refresh (installs the Cursor GitHub App). Avoid `/add-plugin <github-url>` for regular use: such installs never update.
 - Claude Desktop chat (no plugins): Settings → Connectors → Add custom connector with the server URL.
 

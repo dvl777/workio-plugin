@@ -14,10 +14,10 @@
 # one. German umlauts are therefore written as \u00fc escapes.
 # The four lines below are written by scripts/configure.mjs - do not edit them by hand.
 
-$Repository = 'example/workio-plugin'
+$Repository = 'dvl777/workio-plugin'
 $PluginName = 'workio'
 $ServerName = 'workio'
-$ServerUrl = 'https://workspace.example.com/mcp'
+$ServerUrl = 'https://workio.qwe.sh/mcp'
 
 $ErrorActionPreference = 'Stop'
 $PluginId = "$PluginName@$PluginName"

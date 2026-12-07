@@ -2,7 +2,7 @@
   "mcpServers": {
     "workio": {
       "type": "http",
-      "url": "https://workspace.example.com/mcp",
+      "url": "https://workio.qwe.sh/mcp",
       "headers": {
         "X-Workio-Plugin-Version": "0.1.0"
       }
