@@ -125,10 +125,14 @@ const stamps = {
     'install/install.ps1': [
         [/^\$Repository = '.*'$/m, `$Repository = '${config.repository}'`],
         [/^\$PluginName = '.*'$/m, `$PluginName = '${config.name}'`],
+        [/^\$ServerName = '.*'$/m, `$ServerName = '${config.serverName}'`],
+        [/^\$ServerUrl = '.*'$/m, `$ServerUrl = '${config.serverUrl}'`],
     ],
     'install/install.sh': [
         [/^REPOSITORY=".*"$/m, `REPOSITORY="${config.repository}"`],
         [/^PLUGIN_NAME=".*"$/m, `PLUGIN_NAME="${config.name}"`],
+        [/^SERVER_NAME=".*"$/m, `SERVER_NAME="${config.serverName}"`],
+        [/^SERVER_URL=".*"$/m, `SERVER_URL="${config.serverUrl}"`],
     ],
     'install/bootstrap.ps1': [
         [/^\$Repository = '.*'$/m, `$Repository = '${config.repository}'`],

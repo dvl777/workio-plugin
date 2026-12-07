@@ -57,6 +57,23 @@ jobs:
       - name: install.sh without node, python or clients
         run: env -i HOME="$(mktemp -d)" PATH=/bin /bin/bash install/install.sh
 
+      # No app is installed on the runner, so the choice is forced; the second
+      # run must not add the Codex entry twice.
+      - name: install.sh connects the chosen apps, in German
+        run: |
+          export HOME="$(mktemp -d)"
+          out="$(WORKIO_LANG=de WORKIO_CLIENTS=codex,antigravity /bin/bash install/install.sh)"
+          echo "$out"
+          echo "$out" | grep -q 'Erledigt:'
+          /bin/bash install/install.sh >/dev/null
+          WORKIO_CLIENTS=codex /bin/bash install/install.sh >/dev/null
+          [ "$(grep -c '^\[marketplaces\.' "$HOME/.codex/config.toml")" = "1" ]
+          node -e '
+            const c = require("./workio.config.json");
+            const s = require(process.env.HOME + "/.gemini/config/mcp_config.json");
+            if (s.mcpServers[c.serverName].serverUrl !== c.serverUrl) process.exit(1);
+          '
+
       - name: bootstrap.sh from the checkout
         run: HOME="$(mktemp -d)" /bin/bash install/bootstrap.sh
 

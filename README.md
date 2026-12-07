@@ -64,14 +64,32 @@ Windows opens `.ps1` files in Notepad instead of running them. The `.cmd`
 files run the `.ps1` next to them with `-ExecutionPolicy Bypass` and keep the
 window open until a key is pressed.
 
+The scripts first list what they found (tools with versions, AI apps), then
+act. Missing tools are installed with one permission request: one elevated
+winget run on Windows, one `sudo` password on macOS and Linux. With several AI
+apps the user is asked "all of them?" and, after a no, about each one.
+
+| Variable | Effect |
+|---|---|
+| `WORKIO_LANG=de` | Language of the texts (`en`, `de`). Default: the system language. The Workio dashboard sets it to its own interface language. |
+| `WORKIO_YES=1` | Ask nothing; connect every app found. Also the behaviour without a terminal. |
+| `WORKIO_CLIENTS=claude,codex` | Connect exactly these (`claude`, `codex`, `antigravity`, `gemini`), found or not. |
+| `WORKIO_SKIP_PLUGIN=1` | Bootstrap only: install the tools, skip the plugin. |
+
+The `.ps1` files must stay pure ASCII (German umlauts as `ü`): Windows
+PowerShell 5.1 misreads UTF-8 files without a byte order mark, and
+`irm | iex` fails on files with one.
+
 What is automatic and what is not:
 
 | Step | How |
 |---|---|
 | Git, GitHub CLI, Node.js | bootstrap: winget on Windows; Xcode Command Line Tools + Homebrew or official `.pkg` on macOS |
-| Claude marketplace with auto-update | installer writes `~/.claude/settings.json` (backup kept) |
-| Claude Code, Codex, Gemini CLI plugin | installer, through each client's CLI when it is installed |
-| Claude Desktop plugin, Codex app plugin | user: Code tab → + → Add plugins / Codex → `/plugins` (one click, marketplace already added) |
+| Claude Desktop (Code tab), Claude Code | installer writes the marketplace with auto-update and the enabled plugin to `~/.claude/settings.json` (backup kept); Claude loads the plugin at its next start |
+| Codex (app, CLI) | installer adds the marketplace: through the `codex` command line (also the one inside the app), otherwise as `[marketplaces.workio]` in `~/.codex/config.toml`; user installs the plugin under Plugins |
+| Antigravity | installer: `agy plugin install` when `agy` exists, otherwise the server in `~/.gemini/config/mcp_config.json` (no skills) |
+| Gemini CLI | installer, through its CLI |
+| Claude Desktop, Chat and Cowork tabs | user: Customize → Plugins → Add marketplace (these tabs do not read `~/.claude/settings.json`) |
 | Signing in to the server (OAuth) | user, once per client: `/mcp` → `workio` → Authenticate, `codex mcp login workio`, `/mcp auth workio` |
 | Claude Desktop chat, claude.ai | user: Settings → Connectors → Add custom connector |
 
