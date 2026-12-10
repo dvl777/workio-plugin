@@ -8,6 +8,10 @@
 #   $env:WORKIO_LANG = 'de'                 language (en, de); default: the Windows language
 #   $env:WORKIO_YES = '1'                   ask nothing, connect every app found
 #   $env:WORKIO_CLIENTS = 'claude,codex'    connect exactly these (claude, codex, antigravity, gemini)
+#   $env:WORKIO_CHECK = '1'                 only show which apps are there; change nothing
+#
+# The last line printed is WORKIO_RESULT=ok, failed or check. It reads the
+# same in every language, for the AI assistant or the script that started this.
 #
 # This file must stay pure ASCII: Windows PowerShell 5.1 reads a script file
 # without a byte order mark as ANSI, and "irm | iex" breaks on a file with
@@ -33,6 +37,7 @@ $Texts = @{
         askOne        = 'Connect Workio to {0}?'
         yesNo         = '[Y/n]'
         noneChosen    = 'No app was chosen, so nothing was changed.'
+        checkOnly     = 'Check only: nothing was changed.'
         connecting    = 'Connecting {0}...'
         badJson       = 'could not read {0} (it is damaged). Repair or delete that file, then run this again.'
         claudeOk      = 'Claude: Workio is registered and updates itself'
@@ -63,6 +68,7 @@ $Texts = @{
         askOne        = 'Workio mit {0} verbinden?'
         yesNo         = '[J/n]'
         noneChosen    = 'Es wurde keine App ausgew\u00e4hlt, deshalb wurde nichts ge\u00e4ndert.'
+        checkOnly     = 'Nur Pr\u00fcfung: Es wurde nichts ge\u00e4ndert.'
         connecting    = '{0} wird verbunden...'
         badJson       = '{0} konnte nicht gelesen werden (die Datei ist besch\u00e4digt). Reparieren oder l\u00f6schen Sie die Datei und starten Sie die Einrichtung erneut.'
         claudeOk      = 'Claude: Workio ist eingetragen und aktualisiert sich selbst'
@@ -106,6 +112,20 @@ function Write-Status([string]$Mark, [string]$Color, [string]$Text) {
 function Test-Interactive {
     if ($env:WORKIO_YES -eq '1') { return $false }
     try { return [Environment]::UserInteractive -and -not [Console]::IsInputRedirected } catch { return $false }
+}
+
+# Says how the run ended, for whoever started it: one line that reads the
+# same in every language, and an exit status (0 ok or check, 1 failed).
+# Pasted into a console ("irm | iex") there is no script to exit from, and
+# "exit" would close the user's window; the line is then the only reliable
+# signal. As a part of bootstrap.ps1 (WORKIO_NESTED) both are left to it.
+function Complete-Run([string]$Status) {
+    $code = @{ ok = 0; check = 0; failed = 1 }[$Status]
+    $global:LASTEXITCODE = $code
+    if ($env:WORKIO_NESTED -eq '1') { return }
+    Write-Host ''
+    Write-Host "WORKIO_RESULT=$Status"
+    if ($PSCommandPath) { exit $code }
 }
 
 # Enter means yes.
@@ -197,8 +217,13 @@ Write-Host ''
 # --- Which ones to connect -------------------------------------------------------
 $found = @($clients | Where-Object { $_.Found })
 $chosen = @()
+$checkOnly = $env:WORKIO_CHECK -eq '1'
 
-if ($env:WORKIO_CLIENTS) {
+# No "return" below: run through "irm | iex" from bootstrap.ps1 it could end
+# that script too. With nothing chosen the rest simply has nothing to do.
+if ($checkOnly) {
+    if ($env:WORKIO_NESTED -ne '1') { Write-Host (T 'checkOnly') }
+} elseif ($env:WORKIO_CLIENTS) {
     $wanted = $env:WORKIO_CLIENTS.ToLower().Split(',') | ForEach-Object { $_.Trim() }
     $chosen = @($clients | Where-Object { $wanted -contains $_.Key })
 } elseif ($found.Count -eq 0) {
@@ -217,9 +242,8 @@ if ($env:WORKIO_CLIENTS) {
     Write-Host ''
 }
 
-if ($chosen.Count -eq 0) {
+if ($chosen.Count -eq 0 -and -not $checkOnly) {
     Write-Host (T 'noneChosen') -ForegroundColor Yellow
-    return
 }
 
 $done = @()
@@ -341,7 +365,7 @@ foreach ($client in $chosen) {
     }
 }
 
-Write-Host ''
+if ($chosen) { Write-Host '' }
 if ($done) {
     Write-Host (T 'doneTitle') -ForegroundColor Green
     $done | ForEach-Object { Write-Status 'ok' 'Green' $_ }
@@ -356,3 +380,5 @@ if ($next) {
     $i = 0
     $next | ForEach-Object { $i++; Write-Host "  $i. $_" }
 }
+
+Complete-Run $(if ($checkOnly) { 'check' } elseif ($failed) { 'failed' } else { 'ok' })

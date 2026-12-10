@@ -10,6 +10,12 @@
 #   WORKIO_SKIP_PLUGIN=1   install the tools only
 #   WORKIO_LANG=de         language (en, de); default: the system language
 #   WORKIO_YES=1           ask nothing
+#   WORKIO_CHECK=1         only show what is there and what is missing; change nothing
+#   WORKIO_NO_ADMIN=1      never ask for a password: skip what needs administrator rights
+#
+# The last line printed is WORKIO_RESULT=ok, failed, declined (the password
+# was not given) or check, and the exit status is 0, 1, 2 or 0. The line reads
+# the same in every language, for the AI assistant or the script that started this.
 # The line below is written by scripts/configure.mjs - do not edit it by hand.
 
 REPOSITORY="dvl777/workio-plugin"
@@ -43,6 +49,20 @@ t() {
         de:missing)       text='nicht installiert - wird jetzt installiert' ;;
         en:manual)        text='not installed - please install it yourself: %s' ;;
         de:manual)        text='nicht installiert - bitte selbst installieren: %s' ;;
+        en:absent)        text='not installed' ;;
+        de:absent)        text='nicht installiert' ;;
+        en:check_only)    text='Check only: nothing was changed.' ;;
+        de:check_only)    text='Nur Prüfung: Es wurde nichts geändert.' ;;
+        en:would_ask)     text='To install %s, an administrator password is needed once.' ;;
+        de:would_ask)     text='Für die Installation von %s wird einmal ein Administratorpasswort benötigt.' ;;
+        en:no_admin_skip) text='Skipped, because it needs administrator rights: %s. Ask your administrator to install it.' ;;
+        de:no_admin_skip) text='Übersprungen, weil dafür Administratorrechte nötig sind: %s. Bitten Sie Ihren Administrator um die Installation.' ;;
+        en:dialog)        text='To install %s, a window will ask for your password once.' ;;
+        de:dialog)        text='Für die Installation von %s fragt ein Fenster einmal nach Ihrem Passwort.' ;;
+        en:dialog_prompt) text='Workio setup installs %s.' ;;
+        de:dialog_prompt) text='Die Workio-Einrichtung installiert %s.' ;;
+        en:no_prompt)     text='There is no way to ask for your password here, so %s cannot be installed. Run the setup in a terminal.' ;;
+        de:no_prompt)     text='Hier kann nicht nach Ihrem Passwort gefragt werden, deshalb kann %s nicht installiert werden. Führen Sie die Einrichtung in einem Terminal aus.' ;;
         en:all_present)   text='Everything needed is already installed.' ;;
         de:all_present)   text='Alles Nötige ist bereits installiert.' ;;
         en:password)      text='To install %s, your password is needed once. Type it and press Enter - it stays invisible while you type.' ;;
@@ -72,6 +92,11 @@ t() {
 
 step() { printf '\033[36m-> %s\033[0m\n' "$1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
+# Started by an AI assistant or a script there is no terminal to type into.
+has_tty() { ( : </dev/tty >/dev/tty ) 2>/dev/null; }
+
+check_only="${WORKIO_CHECK:-0}"
+no_admin="${WORKIO_NO_ADMIN:-0}"
 
 # mark ok|todo|bad TEXT: one line of the status list.
 mark() {
@@ -134,7 +159,7 @@ for tool in git gh node; do
     elif [ "$os" = "Linux" ] && [ "$tool" = "gh" ]; then
         mark todo "$(label "$tool") - $(t manual 'https://github.com/cli/cli/blob/trunk/docs/install_linux.md')"
     else
-        mark todo "$(label "$tool") - $(t missing)"
+        if [ "$check_only" = "1" ]; then mark todo "$(label "$tool") - $(t absent)"; else mark todo "$(label "$tool") - $(t missing)"; fi
         missing="$missing$tool "
         missing_names="${missing_names:+$missing_names, }$(label "$tool")"
     fi
@@ -143,12 +168,17 @@ echo
 
 is_missing() { case "$missing" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
-# --- The password, once -------------------------------------------------------------
-# Asked before anything is installed, while the user is still at the keyboard,
-# and kept alive in the background: the installs can outlast sudo's own
-# five-minute memory. Homebrew needs no password at all.
-sudo_cmd=""
-sudo_ok=1
+# --- Administrator rights, once -----------------------------------------------------
+# Asked for before anything is installed, while the user is still at the
+# keyboard, and kept alive in the background: the installs can outlast sudo's
+# own five-minute memory. Homebrew needs no password at all.
+#
+# admin says how root is reached: "" (not needed), root, sudo, dialog (the
+# system's own password window on a Mac), pkexec (the same on Linux) or none.
+# Without a terminal sudo cannot ask, hence the windows: the password goes to
+# the system, never through this script.
+admin=""
+declined=0
 needs_password=""
 if [ "$os" = "Darwin" ] && ! have brew; then
     for tool in node gh; do
@@ -158,24 +188,72 @@ elif [ "$os" = "Linux" ] && is_missing git; then
     needs_password="Git"
 fi
 
-if [ -n "$needs_password" ] && [ "$(id -u)" != "0" ]; then
-    sudo_cmd="sudo"
-    printf '\033[33m%s\033[0m\n' "$(t password "$needs_password")"
-    if sudo -v; then
-        ( while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null || exit 0; sleep 50; done ) &
-        keepalive=$!
+keep_sudo_alive() {
+    ( while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null || exit 0; sleep 50; done ) &
+    keepalive=$!
+}
+
+if [ -n "$needs_password" ] && [ "$check_only" = "1" ]; then
+    if [ "$(id -u)" != "0" ] && [ "$no_admin" != "1" ]; then
+        printf '\033[33m%s\033[0m\n\n' "$(t would_ask "$needs_password")"
+    fi
+elif [ -n "$needs_password" ]; then
+    if [ "$(id -u)" = "0" ]; then
+        admin="root"
+    elif have sudo && sudo -n true 2>/dev/null; then
+        # No password is asked for (CI, a recent sudo in this terminal).
+        admin="sudo"
+        keep_sudo_alive
+    elif [ "$no_admin" = "1" ]; then
+        admin="none"
+        printf '\033[33m%s\033[0m\n' "$(t no_admin_skip "$needs_password")"
+    elif have sudo && has_tty; then
+        printf '\033[33m%s\033[0m\n' "$(t password "$needs_password")"
+        if sudo -v; then
+            admin="sudo"
+            keep_sudo_alive
+        else
+            admin="none"
+            declined=1
+            printf '\033[31m%s\033[0m\n' "$(t no_password "$needs_password")"
+        fi
+    elif [ "$os" = "Darwin" ]; then
+        admin="dialog"
+        printf '\033[33m%s\033[0m\n' "$(t dialog "$needs_password")"
+    elif have pkexec && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        admin="pkexec"
+        printf '\033[33m%s\033[0m\n' "$(t dialog "$needs_password")"
     else
-        sudo_ok=0
-        printf '\033[31m%s\033[0m\n' "$(t no_password "$needs_password")"
+        admin="none"
+        printf '\033[31m%s\033[0m\n' "$(t no_prompt "$needs_password")"
     fi
     echo
 fi
 
-# Installs a macOS .pkg with the password given above.
+# as_root COMMAND: one shell command line with root rights.
+as_root() {
+    case "$admin" in
+        root) sh -c "$1" ;;
+        sudo) sudo sh -c "$1" ;;
+        pkexec) pkexec sh -c "$1" ;;
+        *) return 1 ;;
+    esac
+}
+
+# Installs a macOS .pkg. For the password window the packages are only
+# collected, so that the window appears once for all of them (macos below).
+# The file name comes from a release address and $tmp from mktemp: neither
+# holds a quote.
+pkg_commands=""
 install_pkg() {
     local url="$1" file
     file="$tmp/$(basename "$1")"
-    curl -fsSL "$url" -o "$file" && sudo installer -pkg "$file" -target / >/dev/null
+    curl -fsSL "$url" -o "$file" || return 1
+    if [ "$admin" = "dialog" ]; then
+        pkg_commands="${pkg_commands:+$pkg_commands; }/usr/sbin/installer -pkg '$file' -target /"
+    else
+        as_root "installer -pkg '$file' -target / >/dev/null"
+    fi
 }
 
 macos() {
@@ -203,7 +281,7 @@ macos() {
     fi
 
     # No Homebrew: use the official installer packages.
-    [ "$sudo_ok" = "1" ] || return 0
+    [ "$admin" != "none" ] || return 0
 
     if is_missing node; then
         step "$(t installing 'Node.js')"
@@ -222,23 +300,39 @@ macos() {
         url="$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | grep -o 'https://[^"]*macOS_universal\.pkg' | head -n1 || true)"
         if [ -n "$url" ]; then install_pkg "$url" || true; fi
     fi
+
+    # The system's password window, once for every package. Closing it
+    # without the password is error -128.
+    if [ -n "$pkg_commands" ]; then
+        local error=""
+        error="$(osascript -e "do shell script \"$pkg_commands\" with prompt \"$(t dialog_prompt "$needs_password")\" with administrator privileges" 2>&1 >/dev/null)" || {
+            case "$error" in *-128*) declined=1; printf '\033[31m%s\033[0m\n' "$(t no_password "$needs_password")" ;; esac
+        }
+    fi
 }
 
 linux() {
     is_missing git || return 0
-    [ "$sudo_ok" = "1" ] || return 0
+    [ "$admin" != "none" ] || return 0
     step "$(t installing 'Git')"
+    local status=0
     if have apt-get; then
-        { $sudo_cmd apt-get update -qq && $sudo_cmd apt-get install -y -qq git; } || true
+        as_root 'apt-get update -qq && apt-get install -y -qq git' || status=$?
     elif have dnf; then
-        $sudo_cmd dnf install -y -q git || true
+        as_root 'dnf install -y -q git' || status=$?
+    fi
+    # pkexec: 126 is a closed password window, 127 a refused password.
+    if [ "$admin" = "pkexec" ] && { [ "$status" = "126" ] || [ "$status" = "127" ]; }; then
+        declined=1
+        printf '\033[31m%s\033[0m\n' "$(t no_password 'Git')"
     fi
 }
 
 # --- Install and show the result --------------------------------------------------
+status="ok"
 if [ -z "$missing_names" ]; then
     printf '\033[32m%s\033[0m\n' "$(t all_present)"
-else
+elif [ "$check_only" != "1" ]; then
     if [ "$os" = "Darwin" ]; then macos; else linux; fi
     hash -r
 
@@ -253,14 +347,40 @@ else
             failed="${failed:+$failed, }$(label "$tool")"
         fi
     done
-    if [ -n "$failed" ]; then printf '\n\033[31m%s\033[0m\n' "$(t failed "$failed")"; fi
+    if [ -n "$failed" ]; then
+        status="failed"
+        if [ "$declined" = "1" ]; then status="declined"; fi
+        printf '\n\033[31m%s\033[0m\n' "$(t failed "$failed")"
+    fi
 fi
 
-# --- Workio plugin -------------------------------------------------------------
-[ "${WORKIO_SKIP_PLUGIN:-0}" = "1" ] && exit 0
+# How the run ended, for whoever started it: a line that reads the same in
+# every language, and the exit status.
+finish() {
+    if [ "$check_only" = "1" ]; then
+        status="check"
+        printf '\n%s\n' "$(t check_only)"
+    fi
+    printf '\nWORKIO_RESULT=%s\n' "$status"
+    case "$status" in
+        failed) exit 1 ;;
+        declined) exit 2 ;;
+        *) exit 0 ;;
+    esac
+}
 
-echo
-step "$(t plugin_step)"
+# --- Workio plugin -------------------------------------------------------------
+[ "${WORKIO_SKIP_PLUGIN:-0}" = "1" ] && finish
+
+if [ "$check_only" != "1" ]; then
+    echo
+    step "$(t plugin_step)"
+fi
+
+# Told that it is one part of this run, install.sh leaves the last line to
+# this script and reports through its exit status.
+export WORKIO_NESTED=1
+plugin_status=0
 
 # Run from a checkout: use the installer next to this file. Run through
 # "curl | bash": there is no file, so fetch it from the same repository.
@@ -272,7 +392,10 @@ if [ -n "$source_file" ] && [ -f "$source_file" ]; then
     here="$(cd "$(dirname "$source_file")" && pwd)"
 fi
 if [ -n "$here" ] && [ -f "$here/install.sh" ]; then
-    bash "$here/install.sh"
+    bash "$here/install.sh" || plugin_status=$?
 else
-    curl -fsSL "https://raw.githubusercontent.com/$REPOSITORY/main/install/install.sh" | bash
+    curl -fsSL "https://raw.githubusercontent.com/$REPOSITORY/main/install/install.sh" | bash || plugin_status=$?
 fi
+if [ "$plugin_status" != "0" ] && [ "$status" = "ok" ]; then status="failed"; fi
+
+finish

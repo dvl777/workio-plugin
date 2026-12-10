@@ -75,6 +75,25 @@ apps the user is asked "all of them?" and, after a no, about each one.
 | `WORKIO_YES=1` | Ask nothing; connect every app found. Also the behaviour without a terminal. |
 | `WORKIO_CLIENTS=claude,codex` | Connect exactly these (`claude`, `codex`, `antigravity`, `gemini`), found or not. |
 | `WORKIO_SKIP_PLUGIN=1` | Bootstrap only: install the tools, skip the plugin. |
+| `WORKIO_CHECK=1` | Only show which tools and AI apps are there; change nothing. |
+| `WORKIO_NO_ADMIN=1` | Bootstrap only: never ask for administrator rights. Windows: Git and GitHub CLI through winget for the user alone, Node.js LTS as the official `.zip` in `%LOCALAPPDATA%\Programs\nodejs`. macOS and Linux: what needs a password is skipped and reported. |
+
+### Run by an AI assistant
+
+The Workio dashboard offers a request to paste into an assistant instead of a
+terminal; the server's `/install.md` tells the assistant the rest. For that
+the scripts work without a terminal:
+
+- Nothing is asked when no one can answer (no terminal, or `WORKIO_YES=1`).
+- Administrator rights are asked for by the system, not by the script: the
+  permission window on Windows; without a terminal the system's password
+  window on macOS (`osascript … with administrator privileges`) and `pkexec`
+  on Linux. With a terminal macOS and Linux keep using `sudo`.
+- The last line printed is `WORKIO_RESULT=ok`, `failed`, `declined` (the
+  permission or password was not given) or `check`, the same in every
+  language. The exit status is 0, 1, 2 and 0, but PowerShell does not pass it
+  on from `irm | iex`, where `exit` would close the user's window: there the
+  line is the only signal.
 
 The `.ps1` files must stay pure ASCII (German umlauts as `ü`): Windows
 PowerShell 5.1 misreads UTF-8 files without a byte order mark, and

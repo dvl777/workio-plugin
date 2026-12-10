@@ -9,6 +9,12 @@
 #   WORKIO_LANG=de                language (en, de); default: the system language
 #   WORKIO_YES=1                  ask nothing, connect every app found
 #   WORKIO_CLIENTS=claude,codex   connect exactly these (claude, codex, antigravity, gemini)
+#   WORKIO_CHECK=1                only show which apps are there; change nothing
+#
+# The last line printed is WORKIO_RESULT=ok, failed or check, and the exit
+# status is 0, 1 or 0. The line reads the same in every language, for the AI
+# assistant or the script that started this. As a part of bootstrap.sh
+# (WORKIO_NESTED=1) the line is left to it.
 #
 # Only bash builtins may be relied on outside a client's own section: the
 # script must get through on a bare system (CI runs it with PATH=/bin).
@@ -58,6 +64,8 @@ t() {
         de:yes_no)          text='[J/n]' ;;
         en:none_chosen)     text='No app was chosen, so nothing was changed.' ;;
         de:none_chosen)     text='Es wurde keine App ausgewählt, deshalb wurde nichts geändert.' ;;
+        en:check_only)      text='Check only: nothing was changed.' ;;
+        de:check_only)      text='Nur Prüfung: Es wurde nichts geändert.' ;;
         en:connecting)      text='Connecting %s...' ;;
         de:connecting)      text='%s wird verbunden...' ;;
         en:bad_json)        text='%s: could not read %s (it is damaged). Repair or delete that file, then run this again.' ;;
@@ -262,6 +270,18 @@ for client in claude codex antigravity gemini; do
 done
 echo
 
+# finish ok|failed|check: the last line and the exit status.
+finish() {
+    if [ "${WORKIO_NESTED:-0}" != "1" ]; then printf '\nWORKIO_RESULT=%s\n' "$1"; fi
+    if [ "$1" = "failed" ]; then exit 1; fi
+    exit 0
+}
+
+if [ "${WORKIO_CHECK:-0}" = "1" ]; then
+    if [ "${WORKIO_NESTED:-0}" != "1" ]; then t check_only; echo; fi
+    finish check
+fi
+
 # --- Which ones to connect -------------------------------------------------------
 # macOS ships bash 3.2, where "${list[@]}" on an empty array is an error
 # under set -u; ${list[@]+"${list[@]}"} expands to nothing instead.
@@ -288,7 +308,7 @@ fi
 
 if [ ${#chosen[@]} -eq 0 ]; then
     printf '\033[33m%s\033[0m\n' "$(t none_chosen)"
-    exit 0
+    finish ok
 fi
 
 # --- Claude Code / Claude Desktop -------------------------------------------
@@ -408,5 +428,5 @@ if [ ${#next_steps[@]} -gt 0 ]; then
     for s in "${next_steps[@]}"; do i=$((i + 1)); printf '  %s. %s\n' "$i" "$s"; done
 fi
 
-# A failure is also an exit status, for whoever runs this from a script.
-[ ${#failed_steps[@]} -eq 0 ]
+if [ ${#failed_steps[@]} -gt 0 ]; then finish failed; fi
+finish ok
