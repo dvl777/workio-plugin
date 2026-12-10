@@ -149,6 +149,7 @@ printf '\n\033[1m%s\033[0m\n\n%s\n' "$(t title)" "$(t checking)"
 
 missing=" "       # tools this script installs, as " git gh "
 missing_names=""
+by_hand=0         # 1 when something is left for the user to install
 for tool in git gh node; do
     if present "$tool"; then
         mark ok "$(label "$tool") $(version_of "$tool")"
@@ -156,8 +157,10 @@ for tool in git gh node; do
         # Linux users are expected to be comfortable with their package
         # manager; only Git is installed automatically.
         mark todo "$(label "$tool") - $(t manual 'https://nodejs.org/en/download')"
+        by_hand=1
     elif [ "$os" = "Linux" ] && [ "$tool" = "gh" ]; then
         mark todo "$(label "$tool") - $(t manual 'https://github.com/cli/cli/blob/trunk/docs/install_linux.md')"
+        by_hand=1
     else
         if [ "$check_only" = "1" ]; then mark todo "$(label "$tool") - $(t absent)"; else mark todo "$(label "$tool") - $(t missing)"; fi
         missing="$missing$tool "
@@ -331,7 +334,7 @@ linux() {
 # --- Install and show the result --------------------------------------------------
 status="ok"
 if [ -z "$missing_names" ]; then
-    printf '\033[32m%s\033[0m\n' "$(t all_present)"
+    [ "$by_hand" = "1" ] || printf '\033[32m%s\033[0m\n' "$(t all_present)"
 elif [ "$check_only" != "1" ]; then
     if [ "$os" = "Darwin" ]; then macos; else linux; fi
     hash -r

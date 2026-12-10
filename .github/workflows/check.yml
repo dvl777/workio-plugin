@@ -58,9 +58,15 @@ jobs:
       - name: WORKIO_CHECK=1 reports and changes nothing
         run: |
           export HOME="$(mktemp -d)"
-          WORKIO_CHECK=1 /bin/bash install/bootstrap.sh | tail -n1 | grep -qx 'WORKIO_RESULT=check'
-          WORKIO_CHECK=1 /bin/bash install/install.sh | tail -n1 | grep -qx 'WORKIO_RESULT=check'
-          [ -z "$(ls -A "$HOME")" ]
+          for script in bootstrap install; do
+            out="$(WORKIO_CHECK=1 /bin/bash "install/$script.sh")" || { echo "$out"; echo "$script.sh failed"; exit 1; }
+            if [ "$(echo "$out" | tail -n1)" != "WORKIO_RESULT=check" ]; then echo "$out"; echo "$script.sh: wrong last line"; exit 1; fi
+          done
+          # Only what the installers themselves would write: the tools they ask
+          # for a version (gh, for one) may leave files of their own in HOME.
+          for path in .claude .claude.json .codex .gemini; do
+            if [ -e "$HOME/$path" ]; then find "$HOME" -maxdepth 3; echo "check mode wrote $path"; exit 1; fi
+          done
 
       # Nothing to merge with and no client found: the summary has no "Done"
       # entries, which bash 3.2 must survive.
