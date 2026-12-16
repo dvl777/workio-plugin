@@ -29,7 +29,7 @@ if (!/^https:\/\/|^http:\/\/localhost/.test(config.serverUrl)) fail('workio.conf
 
 // Sent with every MCP request, so the server's dashboard can show which
 // plugin version each connected client runs. Only for clients whose MCP
-// config is known to take headers; Codex reports it through get_plugin_info.
+// config is known to take headers.
 const versionHeader = { 'X-Workio-Plugin-Version': config.version };
 
 const common = {
@@ -65,13 +65,14 @@ const files = {
         version: config.version,
         ...common,
     },
+    // Codex parses this file strictly: without "$schema", or with any field
+    // beyond type, url and headers, it drops the whole file and the plugin
+    // loads with skills but no server. OAuth needs no entry: the server
+    // advertises it, and "codex mcp login" or the app's sign-in uses it.
     'mcp.json': {
+        $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
         mcpServers: {
-            [config.serverName]: {
-                type: 'streamable-http',
-                url: config.serverUrl,
-                extensions: { 'com.openai': { auth: { type: 'oauth', client: { mode: 'dcr' } } } },
-            },
+            [config.serverName]: { type: 'streamable-http', url: config.serverUrl, headers: versionHeader },
         },
     },
     '.agents/plugins/marketplace.json': {

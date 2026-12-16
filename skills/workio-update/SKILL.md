@@ -1,6 +1,6 @@
 ---
 name: workio-update
-description: Check whether the company plugin is up to date and fix connection problems with the Workio server. Use when the user asks to update the plugin, when a tool says the plugin is outdated, or when workio tools are missing or fail with an authorization error.
+description: Check whether the company plugin is up to date, connect the Workio server and fix connection problems. Use when the user asks to update the plugin, to connect Workio or sign in to it, when a tool says the plugin is outdated, or when workio tools are missing or fail with an authorization error.
 ---
 
 # Plugin updates and connection problems
@@ -25,17 +25,32 @@ description: Check whether the company plugin is up to date and fix connection p
 Run the command yourself when the client lets you; otherwise give the user
 exactly one line to paste.
 
-## Connection problems
+## Connecting and connection problems
 
 The server is reached over OAuth: the user signs in once in the browser and
-the client keeps the connection.
+the client keeps the connection. When the user asks to connect Workio, or the
+workio tools are missing or say "unauthorized", sign them in:
 
-- **Tools missing or "unauthorized"**: re-authenticate.
-  - Claude Code: run `/mcp`, choose `workio`, then "Authenticate".
-  - Claude Desktop: Settings → Connectors → workio → Connect.
-  - Codex: `codex mcp login workio`.
-  - Gemini CLI: `/mcp auth workio`.
-  - Cursor: Settings → MCP → workio → Login.
+- **Codex** (app and CLI): run the sign-in yourself. It opens the browser
+  and waits until the user has signed in, so tell them first that a browser
+  window will open, and give the command a timeout of at least five minutes.
+  - Windows (PowerShell): `& $(if ($env:CODEX_CLI_PATH) { $env:CODEX_CLI_PATH } else { 'codex' }) mcp login workio`
+  - macOS and Linux: `"${CODEX_CLI_PATH:-codex}" mcp login workio`
+
+  The Codex app's own command line is not on PATH; `CODEX_CLI_PATH` points
+  to it. If the sandbox blocks the command (network or the local callback),
+  ask for permission to run it outside the sandbox. "Successfully logged in"
+  means done: the tools appear in a new chat, not in this one, so tell the
+  user to start a new chat. "No MCP server named 'workio'" means the plugin
+  is not installed or out of date: update it (above), then try again.
+- **Claude Code**: the user types `/mcp`, chooses `workio`, then
+  "Authenticate". You cannot do this for them.
+- **Claude Desktop**: Settings → Connectors → workio → Connect.
+- **Gemini CLI**: the user types `/mcp auth workio`.
+- **Cursor**: Settings → MCP → workio → Login.
+
+Other problems:
+
 - **"no active subscription" (HTTP 403)**: the account works but has no
   active plan. Tell the user to contact their administrator; do not retry.
 - **Signed in with the wrong account**: sign out on the workspace website,

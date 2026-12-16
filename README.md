@@ -105,7 +105,7 @@ What is automatic and what is not:
 |---|---|
 | Git, GitHub CLI, Node.js | bootstrap: winget on Windows; Xcode Command Line Tools + Homebrew or official `.pkg` on macOS |
 | Claude Desktop (Code tab), Claude Code | installer writes the marketplace with auto-update and the enabled plugin to `~/.claude/settings.json` (backup kept); Claude loads the plugin at its next start |
-| Codex (app, CLI) | installer adds the marketplace: through the `codex` command line (also the one inside the app), otherwise as `[marketplaces.workio]` in `~/.codex/config.toml`; user installs the plugin under Plugins |
+| Codex (app, CLI) | installer adds the marketplace and installs the plugin with `codex plugin add workio@workio` through the `codex` command line (also the one inside the app). Without a command line it only writes `[marketplaces.workio]` to `~/.codex/config.toml`, and the user installs the plugin under Plugins |
 | Antigravity | installer: `agy plugin install` when `agy` exists, otherwise the server in `~/.gemini/config/mcp_config.json` (no skills) |
 | Gemini CLI | installer, through its CLI |
 | Claude Desktop, Chat and Cowork tabs | user: Customize → Plugins → Add marketplace (these tabs do not read `~/.claude/settings.json`) |
@@ -117,7 +117,7 @@ The scripts do not install the AI clients themselves; users pick their own.
 Manual alternatives:
 
 - Claude Code: `/plugin marketplace add dvl777/workio-plugin`, then `/plugin install workio@workio`; enable auto-update for the marketplace under `/plugin` → Marketplaces.
-- Codex: `codex plugin marketplace add dvl777/workio-plugin`, then install from `/plugins`.
+- Codex: `codex plugin marketplace add dvl777/workio-plugin`, then `codex plugin add workio@workio` (or install from `/plugins`).
 - Gemini CLI: `gemini extensions install https://github.com/dvl777/workio-plugin --auto-update`.
 - Cursor (admin, Teams or Enterprise): Dashboard → Plugins & MCPs → New marketplace → Import from a repository, then enable Auto Refresh (installs the Cursor GitHub App). Avoid `/add-plugin <github-url>` for regular use: such installs never update.
 - Claude Desktop chat (no plugins): Settings → Connectors → Add custom connector with the server URL.

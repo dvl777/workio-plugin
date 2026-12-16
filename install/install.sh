@@ -76,6 +76,8 @@ t() {
         de:claude_fail)     text='Claude: Die Einstellungen konnten nicht geändert werden' ;;
         en:codex_ok)        text='Codex: Workio was added to the plugin list' ;;
         de:codex_ok)        text='Codex: Workio wurde zur Plugin-Liste hinzugefügt' ;;
+        en:codex_installed) text='Codex: the Workio plugin is installed' ;;
+        de:codex_installed) text='Codex: Das Workio-Plugin ist installiert' ;;
         en:codex_fail)      text='Codex: Workio could not be added' ;;
         de:codex_fail)      text='Codex: Workio konnte nicht hinzugefügt werden' ;;
         en:agy_plugin)      text='Antigravity: the Workio plugin is installed' ;;
@@ -106,6 +108,8 @@ t() {
         de:next_git)        text='Claude braucht Git, um das Plugin zu laden, und Git fehlt auf diesem Computer. Führen Sie die vollständige Einrichtung aus (die auch die Werkzeuge installiert).' ;;
         en:next_codex)      text='Codex: open Plugins, install "%s" and sign in when asked. Then start a new chat.' ;;
         de:next_codex)      text='Codex: Öffnen Sie "Plugins", installieren Sie "%s" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.' ;;
+        en:next_codex_sign_in) text='Codex: restart it and write in a new chat: "Connect Workio". A browser window opens; sign in there (only once), then start another new chat.' ;;
+        de:next_codex_sign_in) text='Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Verbinde Workio". Es öffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.' ;;
         en:next_agy)        text='Antigravity: restart it. When "%s" asks you to sign in, click "Authenticate" (only once).' ;;
         de:next_agy)        text='Antigravity: Starten Sie die App neu. Wenn "%s" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).' ;;
         en:next_gemini)     text='Gemini CLI: type /mcp auth %s (only once).' ;;
@@ -364,11 +368,20 @@ connect_codex() {
         printf '\n%s\nsource_type = "git"\nsource = "%s.git"\n' "$header" "$REPOSITORY_URL" >>"$config" 2>/dev/null || true
     fi
 
-    if registered; then
+    if ! registered; then failed_steps+=("$(t codex_fail)"); return; fi
+
+    # The command line also installs and enables the plugin, so the user does
+    # not have to find it under Plugins. The app then never offers the sign-in
+    # it shows when the plugin is installed there: "codex mcp login workio"
+    # does it, and the workio-update skill runs it when the user asks for it.
+    if [ -n "$codex_cli" ]; then "$codex_cli" plugin add "$PLUGIN_ID" >/dev/null 2>&1 || true; fi
+
+    if grep -qF "[plugins.\"$PLUGIN_ID\"]" "$config" 2>/dev/null; then
+        done_steps+=("$(t codex_installed)")
+        next_steps+=("$(t next_codex_sign_in)")
+    else
         done_steps+=("$(t codex_ok)")
         next_steps+=("$(t next_codex "$PLUGIN_NAME")")
-    else
-        failed_steps+=("$(t codex_fail)")
     fi
 }
 

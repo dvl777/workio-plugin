@@ -42,6 +42,7 @@ $Texts = @{
         badJson       = 'could not read {0} (it is damaged). Repair or delete that file, then run this again.'
         claudeOk      = 'Claude: Workio is registered and updates itself'
         codexOk       = 'Codex: Workio was added to the plugin list'
+        codexInstalled = 'Codex: the Workio plugin is installed'
         codexFail     = 'Codex: Workio could not be added'
         agyPlugin     = 'Antigravity: the Workio plugin is installed'
         agyServer     = 'Antigravity: the Workio server is connected'
@@ -56,6 +57,7 @@ $Texts = @{
         nextClaudeCli = 'Claude Code: start it again, type /mcp, choose "{0}" and "Authenticate" (only once).'
         nextGit       = 'Claude needs Git to load the plugin, and Git is missing on this computer. Run the full setup (the one that also installs the tools).'
         nextCodex     = 'Codex: open Plugins, install "{0}" and sign in when asked. Then start a new chat.'
+        nextCodexSignIn = 'Codex: restart it and write in a new chat: "Connect Workio". A browser window opens; sign in there (only once), then start another new chat.'
         nextAgy       = 'Antigravity: restart it. When "{0}" asks you to sign in, click "Authenticate" (only once).'
         nextGemini    = 'Gemini CLI: type /mcp auth {0} (only once).'
     }
@@ -73,6 +75,7 @@ $Texts = @{
         badJson       = '{0} konnte nicht gelesen werden (die Datei ist besch\u00e4digt). Reparieren oder l\u00f6schen Sie die Datei und starten Sie die Einrichtung erneut.'
         claudeOk      = 'Claude: Workio ist eingetragen und aktualisiert sich selbst'
         codexOk       = 'Codex: Workio wurde zur Plugin-Liste hinzugef\u00fcgt'
+        codexInstalled = 'Codex: Das Workio-Plugin ist installiert'
         codexFail     = 'Codex: Workio konnte nicht hinzugef\u00fcgt werden'
         agyPlugin     = 'Antigravity: Das Workio-Plugin ist installiert'
         agyServer     = 'Antigravity: Der Workio-Server ist verbunden'
@@ -87,6 +90,7 @@ $Texts = @{
         nextClaudeCli = 'Claude Code: Starten Sie es neu, geben Sie /mcp ein, w\u00e4hlen Sie "{0}" und "Authenticate" (nur einmal).'
         nextGit       = 'Claude braucht Git, um das Plugin zu laden, und Git fehlt auf diesem Computer. F\u00fchren Sie die vollst\u00e4ndige Einrichtung aus (die auch die Werkzeuge installiert).'
         nextCodex     = 'Codex: \u00d6ffnen Sie "Plugins", installieren Sie "{0}" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.'
+        nextCodexSignIn = 'Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Verbinde Workio". Es \u00f6ffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.'
         nextAgy       = 'Antigravity: Starten Sie die App neu. Wenn "{0}" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).'
         nextGemini    = 'Gemini CLI: Geben Sie /mcp auth {0} ein (nur einmal).'
     }
@@ -306,11 +310,21 @@ function Connect-Codex {
         } catch { }
     }
 
-    if (& $registered) {
+    if (-not (& $registered)) { $script:failed += T 'codexFail'; return }
+
+    # The command line also installs and enables the plugin, so the user does
+    # not have to find it under Plugins. The app then never offers the sign-in
+    # it shows when the plugin is installed there: "codex mcp login workio"
+    # does it, and the workio-update skill runs it when the user asks for it.
+    $installed = { (Test-Path $configPath) -and ((Get-Content $configPath -Raw) -match ('(?m)^' + [regex]::Escape("[plugins.`"$PluginId`"]"))) }
+    if ($codexCli) { Invoke-Quiet $codexCli @('plugin', 'add', $PluginId) | Out-Null }
+
+    if (& $installed) {
+        $script:done += T 'codexInstalled'
+        $script:next += T 'nextCodexSignIn'
+    } else {
         $script:done += T 'codexOk'
         $script:next += T 'nextCodex' $PluginName
-    } else {
-        $script:failed += T 'codexFail'
     }
 }
 

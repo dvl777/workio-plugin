@@ -1,17 +1,11 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "workio": {
       "type": "streamable-http",
       "url": "https://workio.qwe.sh/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "dcr"
-            }
-          }
-        }
+      "headers": {
+        "X-Workio-Plugin-Version": "0.1.0"
       }
     }
   }

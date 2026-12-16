@@ -27,8 +27,9 @@ this plugin connects as the MCP server **workio**.
 5. If the user mentions a project a colleague built, or wants colleagues to
    work on theirs, use the `workio-projects` skill (company project registry).
 
-If the workio tools are missing or return an authorization error, use the
-`workio-update` skill's "Connection problems" section.
+If the workio tools are missing or return an authorization error, or the
+user asks to connect Workio, use the `workio-update` skill's "Connecting and
+connection problems" section: in Codex it signs the user in by itself.
 
 ## How to work with the user
 
