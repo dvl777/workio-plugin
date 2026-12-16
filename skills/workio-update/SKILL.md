@@ -67,9 +67,10 @@ workio tools are missing or say "unauthorized", sign them in:
   "Authenticate". You cannot do this for them.
 - **Claude Desktop**: Settings → Connectors → workio → Connect.
 - **Gemini CLI**: the user types `/mcp auth workio`.
-- **Antigravity**: it opens the sign-in in the browser by itself when the
-  server connects, after a restart. If it does not, the user opens Plugins →
-  Installed → Workio; the MCP and Accounts tabs show the error.
+- **Antigravity**: the user opens Plugins → Installed → Workio → Accounts
+  and clicks "Sign in". After the sign-in the browser shows a code, which
+  they paste into the field there and press "Submit". You cannot do this for
+  them. The MCP tab shows connection errors.
 - **Cursor**: Settings → MCP → workio → Login.
 
 Other problems:

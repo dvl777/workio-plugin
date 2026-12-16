@@ -58,7 +58,7 @@ $Texts = @{
         nextGit       = 'Claude needs Git to load the plugin, and Git is missing on this computer. Run the full setup (the one that also installs the tools).'
         nextCodex     = 'Codex: open Plugins, install "{0}" and sign in when asked. Then start a new chat.'
         nextCodexSignIn = 'Codex: restart it and write in a new chat: "Sign in to Workio". A browser window opens; sign in there (only once), then start another new chat.'
-        nextAgy       = 'Antigravity: restart it. When "{0}" asks you to sign in, click "Authenticate" (only once).'
+        nextAgy       = 'Antigravity: restart it, then Plugins > Installed > Workio > Accounts > "Sign in". Paste the code the browser shows into Antigravity (only once).'
         nextGemini    = 'Gemini CLI: type /mcp auth {0} (only once).'
     }
     de = @{
@@ -91,7 +91,7 @@ $Texts = @{
         nextGit       = 'Claude braucht Git, um das Plugin zu laden, und Git fehlt auf diesem Computer. F\u00fchren Sie die vollst\u00e4ndige Einrichtung aus (die auch die Werkzeuge installiert).'
         nextCodex     = 'Codex: \u00d6ffnen Sie "Plugins", installieren Sie "{0}" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.'
         nextCodexSignIn = 'Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Melde mich bei Workio an". Es \u00f6ffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.'
-        nextAgy       = 'Antigravity: Starten Sie die App neu. Wenn "{0}" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).'
+        nextAgy       = 'Antigravity: Starten Sie die App neu, dann Plugins > Installed > Workio > Accounts > "Sign in". F\u00fcgen Sie den Code, den der Browser anzeigt, in Antigravity ein (nur einmal).'
         nextGemini    = 'Gemini CLI: Geben Sie /mcp auth {0} ein (nur einmal).'
     }
 }
@@ -336,7 +336,7 @@ function Connect-Codex {
 function Connect-Antigravity {
     if ($agyCli -and (Invoke-Quiet $agyCli @('plugin', 'install', $RepositoryUrl))) {
         $script:done += T 'agyPlugin'
-        $script:next += T 'nextAgy' $ServerName
+        $script:next += T 'nextAgy'
         return
     }
 
@@ -352,7 +352,7 @@ function Connect-Antigravity {
         }
         if ($placed) {
             $script:done += T 'agyPlugin'
-            $script:next += T 'nextAgy' $ServerName
+            $script:next += T 'nextAgy'
             return
         }
     }
@@ -364,7 +364,7 @@ function Connect-Antigravity {
         Set-JsonProperty $config.mcpServers $ServerName ([pscustomobject]@{ serverUrl = $ServerUrl })
         Write-TextFile $configPath ($config | ConvertTo-Json -Depth 20)
         $script:done += T 'agyServer'
-        $script:next += T 'nextAgy' $ServerName
+        $script:next += T 'nextAgy'
     } catch {
         $script:failed += T 'agyFail'
     }

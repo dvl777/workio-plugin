@@ -110,8 +110,8 @@ t() {
         de:next_codex)      text='Codex: Öffnen Sie "Plugins", installieren Sie "%s" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.' ;;
         en:next_codex_sign_in) text='Codex: restart it and write in a new chat: "Sign in to Workio". A browser window opens; sign in there (only once), then start another new chat.' ;;
         de:next_codex_sign_in) text='Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Melde mich bei Workio an". Es öffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.' ;;
-        en:next_agy)        text='Antigravity: restart it. When "%s" asks you to sign in, click "Authenticate" (only once).' ;;
-        de:next_agy)        text='Antigravity: Starten Sie die App neu. Wenn "%s" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).' ;;
+        en:next_agy)        text='Antigravity: restart it, then Plugins > Installed > Workio > Accounts > "Sign in". Paste the code the browser shows into Antigravity (only once).' ;;
+        de:next_agy)        text='Antigravity: Starten Sie die App neu, dann Plugins > Installed > Workio > Accounts > "Sign in". Fügen Sie den Code, den der Browser anzeigt, in Antigravity ein (nur einmal).' ;;
         en:next_gemini)     text='Gemini CLI: type /mcp auth %s (only once).' ;;
         de:next_gemini)     text='Gemini CLI: Geben Sie /mcp auth %s ein (nur einmal).' ;;
     esac
@@ -415,7 +415,7 @@ connect_codex() {
 connect_antigravity() {
     if [ -n "$agy_cli" ] && "$agy_cli" plugin install "$REPOSITORY_URL" >/dev/null 2>&1; then
         done_steps+=("$(t agy_plugin)")
-        next_steps+=("$(t next_agy "$SERVER_NAME")")
+        next_steps+=("$(t next_agy)")
         return 0
     fi
 
@@ -432,7 +432,7 @@ connect_antigravity() {
     fi
     if [ "$placed" -eq 0 ]; then
         done_steps+=("$(t agy_plugin)")
-        next_steps+=("$(t next_agy "$SERVER_NAME")")
+        next_steps+=("$(t next_agy)")
         return 0
     fi
 
@@ -440,7 +440,7 @@ connect_antigravity() {
     merge_json mcp "$config" "$SERVER_NAME" "$SERVER_URL" || status=$?
     if [ "$status" -eq 0 ]; then
         done_steps+=("$(t agy_server)")
-        next_steps+=("$(t next_agy "$SERVER_NAME")")
+        next_steps+=("$(t next_agy)")
     elif [ "$status" -eq 3 ]; then
         failed_steps+=("$(t bad_json Antigravity "$config")")
     else
