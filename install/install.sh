@@ -108,8 +108,8 @@ t() {
         de:next_git)        text='Claude braucht Git, um das Plugin zu laden, und Git fehlt auf diesem Computer. Führen Sie die vollständige Einrichtung aus (die auch die Werkzeuge installiert).' ;;
         en:next_codex)      text='Codex: open Plugins, install "%s" and sign in when asked. Then start a new chat.' ;;
         de:next_codex)      text='Codex: Öffnen Sie "Plugins", installieren Sie "%s" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.' ;;
-        en:next_codex_sign_in) text='Codex: restart it and write in a new chat: "Connect Workio". A browser window opens; sign in there (only once), then start another new chat.' ;;
-        de:next_codex_sign_in) text='Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Verbinde Workio". Es öffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.' ;;
+        en:next_codex_sign_in) text='Codex: restart it and write in a new chat: "Sign in to Workio". A browser window opens; sign in there (only once), then start another new chat.' ;;
+        de:next_codex_sign_in) text='Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Melde mich bei Workio an". Es öffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.' ;;
         en:next_agy)        text='Antigravity: restart it. When "%s" asks you to sign in, click "Authenticate" (only once).' ;;
         de:next_agy)        text='Antigravity: Starten Sie die App neu. Wenn "%s" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).' ;;
         en:next_gemini)     text='Gemini CLI: type /mcp auth %s (only once).' ;;

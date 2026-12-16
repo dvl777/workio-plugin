@@ -57,7 +57,7 @@ $Texts = @{
         nextClaudeCli = 'Claude Code: start it again, type /mcp, choose "{0}" and "Authenticate" (only once).'
         nextGit       = 'Claude needs Git to load the plugin, and Git is missing on this computer. Run the full setup (the one that also installs the tools).'
         nextCodex     = 'Codex: open Plugins, install "{0}" and sign in when asked. Then start a new chat.'
-        nextCodexSignIn = 'Codex: restart it and write in a new chat: "Connect Workio". A browser window opens; sign in there (only once), then start another new chat.'
+        nextCodexSignIn = 'Codex: restart it and write in a new chat: "Sign in to Workio". A browser window opens; sign in there (only once), then start another new chat.'
         nextAgy       = 'Antigravity: restart it. When "{0}" asks you to sign in, click "Authenticate" (only once).'
         nextGemini    = 'Gemini CLI: type /mcp auth {0} (only once).'
     }
@@ -90,7 +90,7 @@ $Texts = @{
         nextClaudeCli = 'Claude Code: Starten Sie es neu, geben Sie /mcp ein, w\u00e4hlen Sie "{0}" und "Authenticate" (nur einmal).'
         nextGit       = 'Claude braucht Git, um das Plugin zu laden, und Git fehlt auf diesem Computer. F\u00fchren Sie die vollst\u00e4ndige Einrichtung aus (die auch die Werkzeuge installiert).'
         nextCodex     = 'Codex: \u00d6ffnen Sie "Plugins", installieren Sie "{0}" und melden Sie sich an, wenn Sie gefragt werden. Beginnen Sie danach einen neuen Chat.'
-        nextCodexSignIn = 'Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Verbinde Workio". Es \u00f6ffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.'
+        nextCodexSignIn = 'Codex: Starten Sie die App neu und schreiben Sie in einem neuen Chat: "Melde mich bei Workio an". Es \u00f6ffnet sich ein Browserfenster; melden Sie sich dort an (nur einmal) und beginnen Sie danach noch einen neuen Chat.'
         nextAgy       = 'Antigravity: Starten Sie die App neu. Wenn "{0}" eine Anmeldung verlangt, klicken Sie auf "Authenticate" (nur einmal).'
         nextGemini    = 'Gemini CLI: Geben Sie /mcp auth {0} ein (nur einmal).'
     }
