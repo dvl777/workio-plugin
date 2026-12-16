@@ -84,6 +84,16 @@ jobs:
           /bin/bash install/install.sh >/dev/null
           WORKIO_CLIENTS=codex /bin/bash install/install.sh >/dev/null
           [ "$(grep -c '^\[marketplaces\.' "$HOME/.codex/config.toml")" = "1" ]
+          # Without agy, Antigravity gets the plugin cloned; the second run pulled it.
+          test -f "$HOME/.gemini/config/plugins/workio/.antigravity-plugin/plugin.json"
+
+      # When the clone fails (no Git, no network), Antigravity gets only the
+      # server, in its MCP settings. A failing git stands in for both.
+      - name: install.sh connects Antigravity when the clone fails
+        run: |
+          export HOME="$(mktemp -d)"
+          bin="$(mktemp -d)"; printf '#!/bin/sh\nexit 1\n' > "$bin/git"; chmod +x "$bin/git"
+          PATH="$bin:$PATH" WORKIO_CLIENTS=antigravity /bin/bash install/install.sh
           node -e '
             const c = require("./workio.config.json");
             const s = require(process.env.HOME + "/.gemini/config/mcp_config.json");
