@@ -224,11 +224,33 @@ app_dir() {
 claude_cli="$(command -v claude 2>/dev/null || true)"
 claude_app="$(app_dir Claude || true)"
 
-codex_app="$(app_dir Codex || true)"
+codex_app=""
 codex_cli="$(command -v codex 2>/dev/null || true)"
-# The Codex app ships its own command line, which is not on PATH.
-if [ -z "$codex_cli" ] && [ -n "$codex_app" ] && [ -x "$codex_app/Contents/Resources/codex" ]; then
-    codex_cli="$codex_app/Contents/Resources/codex"
+# The Codex app ships its own command line, which is not on PATH. On macOS
+# the app is ChatGPT.app (bundle com.openai.codex; earlier builds: Codex.app).
+# An older ChatGPT app without Codex has the same name, so a ChatGPT.app
+# counts only when it holds that command line.
+for app_name in ChatGPT Codex; do
+    app_path="$(app_dir "$app_name" || true)"
+    [ -n "$app_path" ] || continue
+    for app_cli in "$app_path/Contents/Resources/codex-cli/bin/codex" "$app_path/Contents/Resources/codex"; do
+        if [ -x "$app_cli" ]; then
+            codex_app="$app_path"
+            [ -n "$codex_cli" ] || codex_cli="$app_cli"
+            break 2
+        fi
+    done
+    if [ "$app_name" = Codex ]; then codex_app="$app_path"; fi
+done
+# The Linux packages (deb, rpm) install the app in /usr/lib/chatgpt.
+if [ -z "$codex_app" ] && [ -x /usr/lib/chatgpt/resources/codex ]; then
+    codex_app=/usr/lib/chatgpt
+    [ -n "$codex_cli" ] || codex_cli=/usr/lib/chatgpt/resources/codex
+fi
+# Codex's own install.sh puts the command line in ~/.local/bin and adds it
+# to PATH only for shells started afterwards.
+if [ -z "$codex_cli" ] && [ -x "${CODEX_INSTALL_DIR:-$HOME/.local/bin}/codex" ]; then
+    codex_cli="${CODEX_INSTALL_DIR:-$HOME/.local/bin}/codex"
 fi
 
 agy_app="$(app_dir Antigravity || true)"
