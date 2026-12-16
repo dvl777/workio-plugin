@@ -9,6 +9,13 @@ The user is usually not a developer. The company publishes skills (task
 instructions), prepared commands and guides on its workspace server, which
 this plugin connects as the MCP server **workio**.
 
+If there are no workio tools (`list_skills` and the others), or they return
+an authorization error, the user has not signed in yet. Do not just say the
+tools are unavailable, and do not quietly do the task without them: offer to
+sign in, and on a yes follow the `workio-update` skill's "Connecting and
+connection problems" section (in Codex you start the sign-in yourself). If
+they decline, do the task without the company's skills and say so.
+
 ## Before a task
 
 1. Call `list_skills` (pass a short `query` if the task is specific). If a
@@ -26,10 +33,6 @@ this plugin connects as the MCP server **workio**.
    `workio-install-skill` skill instead of reading file by file.
 5. If the user mentions a project a colleague built, or wants colleagues to
    work on theirs, use the `workio-projects` skill (company project registry).
-
-If the workio tools are missing or return an authorization error, or the
-user asks to connect Workio, use the `workio-update` skill's "Connecting and
-connection problems" section: in Codex it signs the user in by itself.
 
 ## How to work with the user
 
