@@ -34,8 +34,23 @@ workio tools are missing or say "unauthorized", sign them in:
 - **Codex** (app and CLI): run the sign-in yourself. It opens the browser
   and waits until the user has signed in, so tell them first that a browser
   window will open, and give the command a timeout of at least five minutes.
-  - Windows (PowerShell): `& $(if ($env:CODEX_CLI_PATH) { $env:CODEX_CLI_PATH } else { 'codex' }) mcp login workio`
-  - macOS and Linux: `"${CODEX_CLI_PATH:-codex}" mcp login workio`
+  - Windows (PowerShell):
+    ```powershell
+    $cli = if ($env:CODEX_CLI_PATH) { $env:CODEX_CLI_PATH } else { 'codex' }
+    $store = @(); if (Get-CimInstance Win32_Process -Filter "Name='codex.exe'" | Where-Object { $_.CommandLine -match 'app-server' -and $_.CommandLine -match 'features\.secret_auth_storage=true' }) { $store = '-c', 'features.secret_auth_storage=true' }
+    & $cli @store mcp login workio
+    ```
+  - macOS and Linux:
+    ```sh
+    store=; ps -ax -o command= | grep '[a]pp-server' | grep -q 'features[.]secret_auth_storage=true' && store='-c features.secret_auth_storage=true'
+    "${CODEX_CLI_PATH:-codex}" $store mcp login workio
+    ```
+
+  The first lines find out where the running Codex app keeps sign-ins: the
+  app starts its engine with `features.secret_auth_storage=true` for some
+  accounts, and a sign-in saved without that setting is one the app does
+  not see, so it still says "not logged in". If you cannot list processes,
+  ask for permission to run the commands outside the sandbox.
 
   The Codex app's own command line is not on PATH; `CODEX_CLI_PATH` points
   to it. If that is empty and `codex` is not found, use the app's copy:
