@@ -6,6 +6,10 @@
   "shortDescription": "Skills, commands and guides for building apps",
   "logo": "./assets/logo.svg",
   "brandColor": "#4F46E5",
+  "suggestedPrompts": [
+    "Show me the Workio skills I can use",
+    "Build me a landing page for my business"
+  ],
   "version": "0.1.0",
   "serverName": "workio",
   "serverUrl": "https://workio.qwe.sh/mcp",

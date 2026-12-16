@@ -19,6 +19,7 @@ description: Check whether the Workio plugin is up to date, connect the Workio s
 |---|---|
 | Claude Code, Claude Desktop | Updates on its own. To update now: `claude plugin marketplace update workio`, then `claude plugin update workio@workio`, then `/reload-plugins` (or restart). |
 | Codex | Updates on its own when Codex starts. To update now: `codex plugin marketplace upgrade workio`, then start a new session. If it says "already up to date" but the version is still old, an earlier update was interrupted: open `/plugins` (this reinstalls the plugin), then start a new session. |
+| Antigravity | If the plugin folder (`~/.gemini/config/plugins/workio`) contains `.git`, the installer cloned it there and nothing updates it: run `git -C ~/.gemini/config/plugins/workio pull --ff-only`, then restart Antigravity. Otherwise it was installed with `agy plugin install`: run that again with `https://github.com/dvl777/workio-plugin`. |
 | Gemini CLI | `gemini extensions update workio`, then restart. |
 | Cursor | Installed from the team marketplace: updates on its own after a restart; if it does not, ask the administrator to press Refresh for the marketplace. Installed with `/add-plugin`: never updates, and Update or Reinstall do not help; ask the administrator to add the plugin to the team marketplace. |
 
@@ -66,6 +67,9 @@ workio tools are missing or say "unauthorized", sign them in:
   "Authenticate". You cannot do this for them.
 - **Claude Desktop**: Settings → Connectors → workio → Connect.
 - **Gemini CLI**: the user types `/mcp auth workio`.
+- **Antigravity**: it opens the sign-in in the browser by itself when the
+  server connects, after a restart. If it does not, the user opens Plugins →
+  Installed → Workio; the MCP and Accounts tabs show the error.
 - **Cursor**: Settings → MCP → workio → Login.
 
 Other problems:

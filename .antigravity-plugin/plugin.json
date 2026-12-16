@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "workio",
+  "displayName": "Workio",
+  "version": "0.1.0",
+  "description": "Skills, prepared commands and guides for building websites and apps with AI: shared ones from Workio, your own, and your team's if you work in a company.",
+  "author": {
+    "name": "Workio",
+    "url": "https://workio.qwe.sh"
+  },
+  "homepage": "https://workio.qwe.sh",
+  "repository": "https://github.com/dvl777/workio-plugin",
+  "license": "UNLICENSED",
+  "keywords": [
+    "workspace",
+    "skills",
+    "websites",
+    "mcp"
+  ],
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show me the Workio skills I can use",
+    "Build me a landing page for my business"
+  ]
+}

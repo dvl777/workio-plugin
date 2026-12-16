@@ -132,6 +132,23 @@ const files = {
         contextFileName: 'GEMINI.md',
         mcpServers: { [config.serverName]: { httpUrl: config.serverUrl, headers: versionHeader, oauth: { enabled: true } } },
     },
+
+    // Antigravity 2. Its own manifest takes precedence over the root
+    // plugin.json; only this format shows the display name, logo and starter
+    // prompts. Servers then come from mcp_config.json, not mcp.json. OAuth
+    // needs no entry: the server advertises it and Antigravity registers.
+    '.antigravity-plugin/plugin.json': {
+        $schema: 'https://antigravity.google/schemas/v1/plugin.json',
+        name: config.name,
+        displayName: config.displayName,
+        version: config.version,
+        ...common,
+        logo: config.logo?.replace(/^\.\//, ''),
+        suggestedPrompts: config.suggestedPrompts,
+    },
+    'mcp_config.json': {
+        mcpServers: { [config.serverName]: { serverUrl: config.serverUrl, headers: versionHeader } },
+    },
 };
 
 const text = {

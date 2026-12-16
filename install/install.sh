@@ -408,10 +408,29 @@ connect_codex() {
 }
 
 # --- Antigravity ------------------------------------------------------------------
-# Its command line installs the whole plugin (skills and server). Without it
-# only the server can be connected, through the shared MCP settings file.
+# Its command line installs the whole plugin (skills and server). The app
+# does not ship it, so without it the repository is cloned into the folder
+# Antigravity loads plugins from; the workio-update skill pulls it later.
+# Without Git only the server can be connected, through the MCP settings.
 connect_antigravity() {
     if [ -n "$agy_cli" ] && "$agy_cli" plugin install "$REPOSITORY_URL" >/dev/null 2>&1; then
+        done_steps+=("$(t agy_plugin)")
+        next_steps+=("$(t next_agy "$SERVER_NAME")")
+        return 0
+    fi
+
+    local plugin_dir="$HOME/.gemini/config/plugins/$PLUGIN_NAME" placed=1
+    if command -v git >/dev/null 2>&1; then
+        if [ -d "$plugin_dir/.git" ]; then
+            git -C "$plugin_dir" pull --ff-only --quiet >/dev/null 2>&1 && placed=0
+        elif [ -d "$plugin_dir" ]; then
+            placed=0
+        else
+            mkdir -p "${plugin_dir%/*}" 2>/dev/null
+            git clone --quiet --depth 1 "$REPOSITORY_URL.git" "$plugin_dir" >/dev/null 2>&1 && placed=0
+        fi
+    fi
+    if [ "$placed" -eq 0 ]; then
         done_steps+=("$(t agy_plugin)")
         next_steps+=("$(t next_agy "$SERVER_NAME")")
         return 0

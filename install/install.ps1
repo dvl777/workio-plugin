@@ -329,13 +329,32 @@ function Connect-Codex {
 }
 
 # --- Antigravity ------------------------------------------------------------------
-# Its command line installs the whole plugin (skills and server). Without it
-# only the server can be connected, through the shared MCP settings file.
+# Its command line installs the whole plugin (skills and server). The app
+# does not ship it, so without it the repository is cloned into the folder
+# Antigravity loads plugins from; the workio-update skill pulls it later.
+# Without Git only the server can be connected, through the MCP settings.
 function Connect-Antigravity {
     if ($agyCli -and (Invoke-Quiet $agyCli @('plugin', 'install', $RepositoryUrl))) {
         $script:done += T 'agyPlugin'
         $script:next += T 'nextAgy' $ServerName
         return
+    }
+
+    $gitCli = Find-Command 'git' @((Join-Path $env:ProgramFiles 'Git\cmd\git.exe'))
+    $pluginDir = Join-Path $HOME ".gemini\config\plugins\$PluginName"
+    if ($gitCli) {
+        $placed = if (Test-Path (Join-Path $pluginDir '.git')) {
+            Invoke-Quiet $gitCli @('-C', $pluginDir, 'pull', '--ff-only', '--quiet')
+        } elseif (Test-Path $pluginDir) {
+            $true
+        } else {
+            Invoke-Quiet $gitCli @('clone', '--quiet', '--depth', '1', "$RepositoryUrl.git", $pluginDir)
+        }
+        if ($placed) {
+            $script:done += T 'agyPlugin'
+            $script:next += T 'nextAgy' $ServerName
+            return
+        }
     }
 
     $configPath = Join-Path $HOME '.gemini\config\mcp_config.json'

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "workio": {
+      "serverUrl": "https://workio.qwe.sh/mcp",
+      "headers": {
+        "X-Workio-Plugin-Version": "0.1.0"
+      }
+    }
+  }
+}
