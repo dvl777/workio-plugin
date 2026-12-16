@@ -10,8 +10,8 @@ reaches your assistant at once, without updating the plugin.
 1. Sign in to Workio once. In Antigravity: the Accounts tab of this page,
    "Sign in", then paste the code the browser shows. In other apps, sign in
    when the app asks, or tell your assistant "Sign in to Workio".
-2. Ask, for example, "Show me the Workio skills I can use" or "Build me a
-   landing page for my business".
+2. Ask, for example, "Which ready-made commands and guides does Workio have
+   for me?" or "Build me a landing page for my business".
 
 ## What is included
 

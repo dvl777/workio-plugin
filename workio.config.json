@@ -7,7 +7,7 @@
   "logo": "./assets/logo.svg",
   "brandColor": "#4F46E5",
   "suggestedPrompts": [
-    "Show me the Workio skills I can use",
+    "Which ready-made commands and guides does Workio have for me?",
     "Build me a landing page for my business"
   ],
   "version": "0.1.0",
