@@ -25,6 +25,7 @@ for (const key of required) {
 }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(config.name)) fail('workio.config.json: "name" must be lowercase kebab-case.');
 if (!/^\d+\.\d+\.\d+$/.test(config.version)) fail('workio.config.json: "version" must look like 1.2.3.');
+if (config.logo && !(/^\.\/assets\//.test(config.logo) && existsSync(join(root, config.logo)))) fail('workio.config.json: "logo" must be an existing file under ./assets/.');
 if (!/^https:\/\/|^http:\/\/localhost/.test(config.serverUrl)) fail('workio.config.json: "serverUrl" must be https (or http://localhost for testing).');
 
 // Sent with every MCP request, so the server's dashboard can show which
@@ -59,11 +60,29 @@ const files = {
     },
 
     // Agent Plugins 1.0: Codex (primary format), VS Code agent plugins.
+    // Codex takes the listing (name, logo, colour) from its "com.openai"
+    // extension; without it the plugin shows its lowercase name and a
+    // placeholder icon. Asset paths are relative to the plugin root.
     'plugin.json': {
         $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
         name: config.name,
         version: config.version,
         ...common,
+        extensions: {
+            'com.openai': {
+                interface: {
+                    displayName: config.displayName,
+                    shortDescription: config.shortDescription,
+                    longDescription: config.description,
+                    developerName: config.author?.name ?? config.displayName,
+                    category: 'Productivity',
+                    websiteURL: config.homepage,
+                    brandColor: config.brandColor,
+                    composerIcon: config.logo,
+                    logo: config.logo,
+                },
+            },
+        },
     },
     // Codex parses this file strictly: without "$schema", or with any field
     // beyond type, url and headers, it drops the whole file and the plugin

@@ -15,5 +15,20 @@
     "skills",
     "websites",
     "mcp"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Workio",
+        "shortDescription": "Company skills, commands and guides",
+        "longDescription": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
+        "developerName": "Workio",
+        "category": "Productivity",
+        "websiteURL": "https://workio.qwe.sh",
+        "brandColor": "#4F46E5",
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      }
+    }
+  }
 }
