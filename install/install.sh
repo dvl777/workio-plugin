@@ -411,7 +411,29 @@ connect_codex() {
 # Its command line installs the whole plugin (skills and server). The app
 # does not ship it, so without it the repository is cloned into the folder
 # Antigravity loads plugins from; the workio-update skill pulls it later.
-# Without Git only the server can be connected, through the MCP settings.
+# Without Git the repository's archive is unpacked there instead, and a later
+# run replaces it. When both fail, only the server is connected, through the
+# MCP settings.
+
+# Unpacks the repository's GitHub archive into $2. It is unpacked beside the
+# destination first, so a failed download leaves the old copy in place.
+unpack_plugin_archive() {
+    local url="$1" dest="$2" staging="$2.download" status=1
+    command -v tar >/dev/null 2>&1 || return 1
+    rm -rf "$staging"
+    mkdir -p "$staging" 2>/dev/null || return 1
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$url" 2>/dev/null | tar -xzf - -C "$staging" --strip-components=1 2>/dev/null && status=0
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO- "$url" 2>/dev/null | tar -xzf - -C "$staging" --strip-components=1 2>/dev/null && status=0
+    fi
+    if [ "$status" -eq 0 ] && [ -f "$staging/plugin.json" ]; then
+        rm -rf "$dest" && mv "$staging" "$dest" && return 0
+    fi
+    rm -rf "$staging"
+    return 1
+}
+
 connect_antigravity() {
     if [ -n "$agy_cli" ] && "$agy_cli" plugin install "$REPOSITORY_URL" >/dev/null 2>&1; then
         done_steps+=("$(t agy_plugin)")
@@ -419,16 +441,18 @@ connect_antigravity() {
         return 0
     fi
 
-    local plugin_dir="$HOME/.gemini/config/plugins/$PLUGIN_NAME" placed=1
-    if command -v git >/dev/null 2>&1; then
-        if [ -d "$plugin_dir/.git" ]; then
-            git -C "$plugin_dir" pull --ff-only --quiet >/dev/null 2>&1 && placed=0
-        elif [ -d "$plugin_dir" ]; then
-            placed=0
-        else
-            mkdir -p "${plugin_dir%/*}" 2>/dev/null
-            git clone --quiet --depth 1 "$REPOSITORY_URL.git" "$plugin_dir" >/dev/null 2>&1 && placed=0
-        fi
+    local plugin_dir="$HOME/.gemini/config/plugins/$PLUGIN_NAME" placed=1 has_git=1
+    command -v git >/dev/null 2>&1 && has_git=0
+    mkdir -p "${plugin_dir%/*}" 2>/dev/null
+    if [ "$has_git" -eq 0 ] && [ -d "$plugin_dir/.git" ]; then
+        git -C "$plugin_dir" pull --ff-only --quiet >/dev/null 2>&1 && placed=0
+    elif [ "$has_git" -eq 0 ] && [ ! -e "$plugin_dir" ]; then
+        git clone --quiet --depth 1 "$REPOSITORY_URL.git" "$plugin_dir" >/dev/null 2>&1 && placed=0
+    fi
+    # No Git, a failed pull or clone, or a copy unpacked earlier: the archive
+    # replaces the folder.
+    if [ "$placed" -ne 0 ]; then
+        unpack_plugin_archive "$REPOSITORY_URL/archive/HEAD.tar.gz" "$plugin_dir" && placed=0
     fi
     if [ "$placed" -eq 0 ]; then
         done_steps+=("$(t agy_plugin)")

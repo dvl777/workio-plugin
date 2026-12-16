@@ -87,13 +87,32 @@ jobs:
           # Without agy, Antigravity gets the plugin cloned; the second run pulled it.
           test -f "$HOME/.gemini/config/plugins/workio/.antigravity-plugin/plugin.json"
 
-      # When the clone fails (no Git, no network), Antigravity gets only the
-      # server, in its MCP settings. A failing git stands in for both.
-      - name: install.sh connects Antigravity when the clone fails
+      # Without Git, Antigravity gets the plugin from the GitHub archive, which
+      # also replaces an earlier clone that can no longer be pulled; a second
+      # run replaces the unpacked copy. A failing git stands in for none.
+      - name: install.sh installs Antigravity's plugin from the archive without git
         run: |
           export HOME="$(mktemp -d)"
+          WORKIO_CLIENTS=antigravity /bin/bash install/install.sh >/dev/null
+          test -d "$HOME/.gemini/config/plugins/workio/.git"
           bin="$(mktemp -d)"; printf '#!/bin/sh\nexit 1\n' > "$bin/git"; chmod +x "$bin/git"
           PATH="$bin:$PATH" WORKIO_CLIENTS=antigravity /bin/bash install/install.sh
+          PATH="$bin:$PATH" WORKIO_CLIENTS=antigravity /bin/bash install/install.sh >/dev/null
+          dir="$HOME/.gemini/config/plugins/workio"
+          test -f "$dir/.antigravity-plugin/plugin.json"
+          test ! -e "$dir/.git"
+          test ! -e "$dir.download"
+          test ! -e "$HOME/.gemini/config/mcp_config.json"
+
+      # When the archive fails as well (no network), Antigravity gets only the
+      # server, in its MCP settings. A failing tar stands in for the download.
+      - name: install.sh connects Antigravity's server when nothing can be downloaded
+        run: |
+          export HOME="$(mktemp -d)"
+          bin="$(mktemp -d)"
+          for c in git tar; do printf '#!/bin/sh\nexit 1\n' > "$bin/$c"; chmod +x "$bin/$c"; done
+          PATH="$bin:$PATH" WORKIO_CLIENTS=antigravity /bin/bash install/install.sh
+          test ! -e "$HOME/.gemini/config/plugins/workio"
           node -e '
             const c = require("./workio.config.json");
             const s = require(process.env.HOME + "/.gemini/config/mcp_config.json");

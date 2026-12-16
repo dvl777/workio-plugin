@@ -106,7 +106,7 @@ What is automatic and what is not:
 | Git, GitHub CLI, Node.js | bootstrap: winget on Windows; Xcode Command Line Tools + Homebrew or official `.pkg` on macOS |
 | Claude Desktop (Code tab), Claude Code | installer writes the marketplace with auto-update and the enabled plugin to `~/.claude/settings.json` (backup kept); Claude loads the plugin at its next start |
 | Codex (app, CLI) | installer adds the marketplace and installs the plugin with `codex plugin add workio@workio` through the `codex` command line (also the one inside the app). Without a command line it only writes `[marketplaces.workio]` to `~/.codex/config.toml`, and the user installs the plugin under Plugins |
-| Antigravity | installer: `agy plugin install` when `agy` exists, otherwise the server in `~/.gemini/config/mcp_config.json` (no skills) |
+| Antigravity | installer: `agy plugin install` when `agy` exists (the app does not ship it); otherwise a Git clone into `~/.gemini/config/plugins/workio`, without Git the GitHub archive unpacked there; only when both fail the server in `~/.gemini/config/mcp_config.json` (no skills). Antigravity never updates that folder: the `workio-update` skill or a new installer run does |
 | Gemini CLI | installer, through its CLI |
 | Claude Desktop, Chat and Cowork tabs | user: Customize → Plugins → Add marketplace (these tabs do not read `~/.claude/settings.json`) |
 | Signing in to the server (OAuth) | user, once per client: `/mcp` → `workio` → Authenticate, `codex mcp login workio`, `/mcp auth workio` |

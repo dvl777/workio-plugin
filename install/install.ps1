@@ -332,7 +332,35 @@ function Connect-Codex {
 # Its command line installs the whole plugin (skills and server). The app
 # does not ship it, so without it the repository is cloned into the folder
 # Antigravity loads plugins from; the workio-update skill pulls it later.
-# Without Git only the server can be connected, through the MCP settings.
+# Without Git the repository's archive is unpacked there instead, and a later
+# run replaces it. When both fail, only the server is connected, through the
+# MCP settings.
+
+# Unpacks the repository's GitHub archive into $Destination. It is unpacked
+# beside the destination first, so a failed download leaves the old copy, and
+# the final rename stays on one drive.
+function Save-PluginArchive([string]$Url, [string]$Destination) {
+    $staging = "$Destination.download"
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
+        New-Item -ItemType Directory -Force $staging | Out-Null
+        $zip = Join-Path $staging 'plugin.zip'
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $zip -ErrorAction Stop
+        Expand-Archive -Path $zip -DestinationPath $staging -Force -ErrorAction Stop
+        $root = Get-ChildItem $staging -Directory | Select-Object -First 1
+        if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'plugin.json'))) { return $false }
+        if (Test-Path $Destination) { Remove-Item -Recurse -Force $Destination }
+        Move-Item $root.FullName $Destination
+        return $true
+    } catch {
+        return $false
+    } finally {
+        Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue
+    }
+}
+
 function Connect-Antigravity {
     if ($agyCli -and (Invoke-Quiet $agyCli @('plugin', 'install', $RepositoryUrl))) {
         $script:done += T 'agyPlugin'
@@ -342,19 +370,19 @@ function Connect-Antigravity {
 
     $gitCli = Find-Command 'git' @((Join-Path $env:ProgramFiles 'Git\cmd\git.exe'))
     $pluginDir = Join-Path $HOME ".gemini\config\plugins\$PluginName"
-    if ($gitCli) {
-        $placed = if (Test-Path (Join-Path $pluginDir '.git')) {
-            Invoke-Quiet $gitCli @('-C', $pluginDir, 'pull', '--ff-only', '--quiet')
-        } elseif (Test-Path $pluginDir) {
-            $true
-        } else {
-            Invoke-Quiet $gitCli @('clone', '--quiet', '--depth', '1', "$RepositoryUrl.git", $pluginDir)
-        }
-        if ($placed) {
-            $script:done += T 'agyPlugin'
-            $script:next += T 'nextAgy'
-            return
-        }
+    $placed = $false
+    if ($gitCli -and (Test-Path (Join-Path $pluginDir '.git'))) {
+        $placed = Invoke-Quiet $gitCli @('-C', $pluginDir, 'pull', '--ff-only', '--quiet')
+    } elseif ($gitCli -and -not (Test-Path $pluginDir)) {
+        $placed = Invoke-Quiet $gitCli @('clone', '--quiet', '--depth', '1', "$RepositoryUrl.git", $pluginDir)
+    }
+    # No Git, a failed pull or clone, or a copy unpacked earlier: the archive
+    # replaces the folder.
+    if (-not $placed) { $placed = Save-PluginArchive "$RepositoryUrl/archive/HEAD.zip" $pluginDir }
+    if ($placed) {
+        $script:done += T 'agyPlugin'
+        $script:next += T 'nextAgy'
+        return
     }
 
     $configPath = Join-Path $HOME '.gemini\config\mcp_config.json'
