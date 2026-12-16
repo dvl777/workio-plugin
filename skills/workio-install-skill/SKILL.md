@@ -1,9 +1,9 @@
 ---
 name: workio-install-skill
-description: Install a company skill from the workspace server onto this computer, so its scripts and files can be used directly. Use when a skill from list_skills contains scripts or many files, or when the user asks to install or update a company skill locally.
+description: Install a skill from the Workio server onto this computer, so its scripts and files can be used directly. Use when a skill from list_skills contains scripts or many files, or when the user asks to install or update a Workio skill locally.
 ---
 
-# Installing a company skill locally
+# Installing a Workio skill locally
 
 Skills are served by the workio MCP server. Most can be followed by reading
 them with `get_skill`. Install a skill locally when it has scripts, templates
@@ -49,5 +49,5 @@ or assets that must exist as files.
 ## Updating
 
 Compare `.workio-revision` with the `revision` from `get_skill`. If the server
-has a newer revision, repeat the steps above. Never edit installed company
+has a newer revision, repeat the steps above. Never edit installed Workio
 skills by hand: changes are overwritten on the next update.

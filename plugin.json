@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "workio",
   "version": "0.1.0",
-  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
+  "description": "Skills, prepared commands and guides for building websites and apps with AI: shared ones from Workio, your own, and your team's if you work in a company.",
   "author": {
     "name": "Workio",
     "url": "https://workio.qwe.sh"
@@ -20,8 +20,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Workio",
-        "shortDescription": "Company skills, commands and guides",
-        "longDescription": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
+        "shortDescription": "Skills, commands and guides for building apps",
+        "longDescription": "Skills, prepared commands and guides for building websites and apps with AI: shared ones from Workio, your own, and your team's if you work in a company.",
         "developerName": "Workio",
         "category": "Productivity",
         "websiteURL": "https://workio.qwe.sh",

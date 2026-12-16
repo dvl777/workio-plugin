@@ -1,20 +1,22 @@
 ---
 name: workio
-description: How to work with the company workspace server (MCP connector "workio"). Use at the start of any task for a workspace user, whenever the user asks to build a website, page, app or document, or mentions company skills, commands or guides.
+description: How to work with the Workio server (MCP connector "workio"): ready-made skills, prepared commands and guides from Workio's shared catalog, the user's own and their company's. Use at the start of any task, whenever the user asks to build a website, page, app or document, or mentions skills, commands or guides.
 ---
 
-# Working with the company workspace
+# Working with Workio
 
-The user is usually not a developer. The company publishes skills (task
-instructions), prepared commands and guides on its workspace server, which
-this plugin connects as the MCP server **workio**.
+The user is usually not a developer. The Workio server, which this plugin
+connects as the MCP server **workio**, serves skills (task instructions),
+prepared commands and guides from up to three catalogs: Workio's shared one,
+the user's own and, if they work in a company, their company's. Of items with
+the same name, the user's own wins, then the company's.
 
 If there are no workio tools (`list_skills` and the others), or they return
 an authorization error, the user has not signed in yet. Do not just say the
 tools are unavailable, and do not quietly do the task without them: offer to
 sign in, and on a yes follow the `workio-update` skill's "Connecting and
 connection problems" section (in Codex you start the sign-in yourself). If
-they decline, do the task without the company's skills and say so.
+they decline, do the task without the Workio skills and say so.
 
 ## Before a task
 

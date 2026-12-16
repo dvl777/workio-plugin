@@ -1,7 +1,7 @@
 {
   "name": "workio",
   "version": "0.1.0",
-  "description": "Company skills, prepared commands and guides for building sites and apps with AI, connected to the Workio server.",
+  "description": "Skills, prepared commands and guides for building websites and apps with AI: shared ones from Workio, your own, and your team's if you work in a company.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "workio": {

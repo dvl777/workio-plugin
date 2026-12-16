@@ -1,6 +1,6 @@
 ---
 name: workio-update
-description: Check whether the company plugin is up to date, connect the Workio server and fix connection problems. Use when the user asks to update the plugin, to connect Workio or sign in to it, when a tool says the plugin is outdated, or when workio tools are missing or fail with an authorization error.
+description: Check whether the Workio plugin is up to date, connect the Workio server and fix connection problems. Use when the user asks to update the plugin, to connect Workio or sign in to it, when a tool says the plugin is outdated, or when workio tools are missing or fail with an authorization error.
 ---
 
 # Plugin updates and connection problems
@@ -72,5 +72,5 @@ Other problems:
 
 - **"no active subscription" (HTTP 403)**: the account works but has no
   active plan. Tell the user to contact their administrator; do not retry.
-- **Signed in with the wrong account**: sign out on the workspace website,
+- **Signed in with the wrong account**: sign out on the Workio website,
   then authenticate again.
